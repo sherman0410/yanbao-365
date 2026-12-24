@@ -1,0 +1,1383 @@
+(function () {
+  "use strict";
+
+  var ANNIVERSARY_TS = Date.parse("2027-01-01T00:00:00+08:00");
+  // Drop Sherman's real audio clip at assets/voice.mp3 and set VOICE_SRC = "assets/voice.mp3" when ready.
+  var VOICE_SRC = "";
+
+  /* ========================================================================
+     1. DATA: 6 COUNTDOWN STARS, 4 SEASONS + 17 REAL MEMORIES, 3 COUPLE QUESTIONS
+     ======================================================================== */
+
+  var COUNTDOWN_STARS = [
+    {
+      id: 1,
+      dateLabel: "12.26",
+      shortTitle: "第一颗星 · 偏爱",
+      unlockTs: Date.parse("2026-12-26T00:00:00+08:00"),
+      x: 22,
+      y: 12,
+      heading: "距一周年 · 倒数第 6 天",
+      body: "嫣宝，刚过完圣诞节，又开始倒数我们的第一个一周年了。这一年里最让我心安的事，就是不管我忙到多晚，回头看手机总能看见你。接下来的每一天，零点记得来看一颗我藏给你的星星。"
+    },
+    {
+      id: 2,
+      dateLabel: "12.27",
+      shortTitle: "第二颗星 · 甜意",
+      unlockTs: Date.parse("2026-12-27T00:00:00+08:00"),
+      x: 78,
+      y: 25,
+      heading: "距一周年 · 倒数第 5 天",
+      body: "今天翻了翻我们这一年的聊天记录，从八月第一杯奶茶到立秋降温时的热甜，原来这么多细碎的小瞬间凑在一起，就成了最甜的一年。以后换季降温，我依然第一个惦记你。"
+    },
+    {
+      id: 3,
+      dateLabel: "12.28",
+      shortTitle: "第三颗星 · 牵手",
+      unlockTs: Date.parse("2026-12-28T00:00:00+08:00"),
+      x: 24,
+      y: 46,
+      heading: "距一周年 · 倒数第 4 天",
+      body: "低头看指尖的同款对戒，还有成双成对的奔驰小熊和特斯拉小熊，就会觉得哪怕不在同一座城市，你也一直陪在我身旁。距离从来没冲淡过我们的默契，反而让我更确定就是你。"
+    },
+    {
+      id: 4,
+      dateLabel: "12.29",
+      shortTitle: "第四颗星 · 宠溺",
+      unlockTs: Date.parse("2026-12-29T00:00:00+08:00"),
+      x: 77,
+      y: 66,
+      heading: "距一周年 · 倒数第 3 天",
+      body: "其实哄嫣宝开心是我这一年最拿手、也最乐此不疲的事。不管是一辆拉风的赛车红法拉利、一把心仪的苏尔南，还是日常里一句直白的 520 爱你哦，只要你笑起来，我就觉得一切都值。"
+    },
+    {
+      id: 5,
+      dateLabel: "12.30",
+      shortTitle: "第五颗星 · 看雪",
+      unlockTs: Date.parse("2026-12-30T00:00:00+08:00"),
+      x: 28,
+      y: 86,
+      heading: "距一周年 · 倒数第 2 天",
+      body: "毛茸茸的新雪鞋已经准备好了，2027 年的愿望清单第一条，就是带你去真正的雪原看一场大雪。这个冬天，想和你一起看雪，也想和你一起慢慢变老。"
+    },
+    {
+      id: 6,
+      dateLabel: "12.31",
+      shortTitle: "第六颗星 · 跨年",
+      unlockTs: Date.parse("2026-12-31T00:00:00+08:00"),
+      x: 74,
+      y: 89,
+      heading: "距一周年 · 今夜零点见",
+      body: "2026 年的最后一天啦，我的嫣宝。今晚零点钟声响起的时候，我们的 365 天时光宇宙就会完全点亮——四季长廊、17 个珍藏瞬间，还有我藏在最后的秘密信和约定，都在零点等你。"
+    }
+  ];
+
+  var SEASONS = [
+    {
+      key: "spring",
+      num: "CHAPTER 01 · SPRING",
+      title: "春 · 初遇与心动",
+      desc: "像晴天游乐园与云端玫瑰花雨，一切美好都从牵起你手的那一刻开始。",
+      memories: [
+        {
+          file: "photo-4.jpg",
+          title: "彩虹泡泡游乐园",
+          caption: "和你在一起的时候，世界永远像晴天游乐园一样快乐。",
+          alt: "两人在充满泡泡和彩虹的游乐园里的开心合影",
+          frame: "normal"
+        },
+        {
+          file: "photo-5.jpg",
+          title: "云端玫瑰花雨",
+          caption: "在云层之上的城市天台，把漫天玫瑰与心动都捧给你。",
+          alt: "云端高楼天台与漫天红玫瑰花瓣中的献花瞬间",
+          frame: "normal"
+        },
+        {
+          file: "photo-7.jpg",
+          title: "指尖同款约定",
+          caption: "不管在路上还是在身旁，同款对戒永远替我们牵着手。",
+          alt: "两人的手佩戴同款情侣对戒的拼图合影",
+          frame: "normal"
+        },
+        {
+          file: "photo-8.jpg",
+          title: "我们的两只小熊",
+          caption: "一只奔驰小熊，一只特斯拉小熊，一对成双的可爱陪伴。",
+          alt: "奔驰小熊与特斯拉小熊情侣公仔拼图",
+          frame: "normal"
+        }
+      ]
+    },
+    {
+      key: "summer",
+      num: "CHAPTER 02 · SUMMER",
+      title: "夏 · 偏爱与甜意",
+      desc: "盛夏的萤火与晚风里，藏着一句句直白的 520、第一杯奶茶与明目张胆的偏爱。",
+      memories: [
+        {
+          file: "photo-15.jpg",
+          title: "520 · 爱你哦",
+          caption: "简单直接的一句爱你哦，就是一整天最好的心情。",
+          alt: "520 元转账和爱你哦的聊天截图",
+          frame: "wide"
+        },
+        {
+          file: "photo-10.jpg",
+          title: "赛车红法拉利",
+          caption: "哄嫣宝开心，永远把最拉风的偏爱留给你。",
+          alt: "和平精英法拉利 Roma 赛车红载具皮肤截图",
+          frame: "normal"
+        },
+        {
+          file: "photo-11.jpg",
+          title: "女皇殿下的 666",
+          caption: "仪式感满满的一笔 666，愿我们一直顺顺利利。",
+          alt: "女皇殿下发出的 666 元微信转账记录",
+          frame: "wide"
+        },
+        {
+          file: "photo-12.jpg",
+          title: "心仪的苏尔南",
+          caption: "特殊的日子，把你心仪已久的礼物亲手送到你手里。",
+          alt: "特殊日子赠送苏尔南怒嚎手枪礼物的纪念截图",
+          frame: "normal"
+        },
+        {
+          file: "photo-13.jpg",
+          title: "八月第一杯奶茶",
+          caption: "进入新月份的第一个甜，永远不会缺席。",
+          alt: "八月第一杯奶茶红包与聊天截图",
+          frame: "wide"
+        }
+      ]
+    },
+    {
+      key: "autumn",
+      num: "CHAPTER 03 · AUTUMN",
+      title: "秋 · 细水与长流",
+      desc: "落日、红枫、明灯与换季的热甜，让相伴变成最笃定的日常。",
+      memories: [
+        {
+          file: "photo-14.jpg",
+          title: "立秋第一杯奶茶",
+          caption: "换季降温的时候，总有你惦记着递来一杯热甜。",
+          alt: "立秋第一杯奶茶红包与聊天截图",
+          frame: "wide"
+        },
+        {
+          file: "photo-6.jpg",
+          title: "粉月红枫水镜",
+          caption: "大月亮与红枫映在水面，仙境再美也不及你在身旁。",
+          alt: "粉色满月与红枫倒映水面的梦幻合影",
+          frame: "normal"
+        },
+        {
+          file: "photo-2.jpg",
+          title: "落日心形冰湖",
+          caption: "金橘色余晖洒在心形冰池上，连水里的鱼都游得很慢。",
+          alt: "两人在落日余晖下的心形冰湖旁相伴",
+          frame: "normal"
+        },
+        {
+          file: "photo-1.jpg",
+          title: "万盏天灯之下",
+          caption: "满天明灯与星海作证，愿岁岁年年都并肩祈愿。",
+          alt: "两人在满天飞舞的孔明灯与星空下并肩祈愿",
+          frame: "normal"
+        }
+      ]
+    },
+    {
+      key: "winter",
+      num: "CHAPTER 04 · WINTER",
+      title: "冬 · 初雪与相守",
+      desc: "雪原暖阳、新雪鞋和双城同步电影，把这一整年稳稳送进 2027。",
+      memories: [
+        {
+          file: "photo-3.jpg",
+          title: "雪原心形冰拱",
+          caption: "冬日暖阳里的温柔摸头，把整个雪季都晒暖了。",
+          alt: "雪原水晶心形拱门下的温柔摸头合影",
+          frame: "normal"
+        },
+        {
+          file: "photo-16.jpg",
+          title: "十二月与你",
+          caption: "老陈与嫣宝——这个冬天，想和你一起看雪，也想和你一起变老。",
+          alt: "十二月与你老陈与嫣宝的情侣纪念卡片",
+          frame: "normal"
+        },
+        {
+          file: "photo-17.jpg",
+          title: "冬日滑雪装备",
+          caption: "毛茸茸的新雪鞋和 2125 的宠爱，准备一起奔赴下一场冬日雪场。",
+          alt: "白色滑雪靴礼物与 2125 元转账记录合影",
+          frame: "portrait"
+        },
+        {
+          file: "photo-9.jpg",
+          title: "跨年同步电影",
+          caption: "接下来是雪花、圣诞、新年，和更好的我们。",
+          alt: "跨年同步看疯狂动物城 2 的双城电影票拼图",
+          frame: "normal"
+        }
+      ]
+    }
+  ];
+
+  var QUIZ_QUESTIONS = [
+    {
+      q: "Q1 · 这一年里，每次月初和换季降温，老陈最不会缺席的小甜头是？",
+      options: [
+        { text: "八月和立秋的第一杯奶茶", ok: true, msg: "答对啦！换季和月初的第一个甜，永远留给嫣宝 ✨" },
+        { text: "凌晨三点的纯冰美式", ok: false, msg: "哈哈太苦啦，老陈只舍得给嫣宝递甜的，再选一次～" },
+        { text: "一杯平平无奇的白开水", ok: false, msg: "哪有这么敷衍，想想八月和立秋那两杯热甜～" }
+      ]
+    },
+    {
+      q: "Q2 · 十二月里，老陈给嫣宝准备了毛茸茸的新雪鞋，是想一起奔赴哪里？",
+      options: [
+        { text: "去大沙漠骑骆驼看仙人掌", ok: false, msg: "穿毛茸茸的新雪鞋去沙漠会热坏的，再想想～" },
+        { text: "一起去冬日雪场看雪、也一起慢慢变老", ok: true, msg: "完全正确！新雪鞋已经就位，等我们一起去雪原 ❄️" },
+        { text: "去热带海岛晒太阳", ok: false, msg: "新雪鞋是为冬天的雪季准备的呀，再点一次～" }
+      ]
+    },
+    {
+      q: "Q3 · 2027 年，老陈最想和嫣宝一起做的事是？",
+      options: [
+        { text: "一起看雪、一起跨年、一直牵着手变老", ok: true, msg: "解锁成功！欢迎进入我们的一周年终极星匣 🎆" },
+        { text: "把所有偏爱、浪漫和好运都继续留给嫣宝", ok: true, msg: "解锁成功！欢迎进入我们的一周年终极星匣 🎆" },
+        { text: "以上全部，并且岁岁年年都要算上", ok: true, msg: "满分通关！欢迎进入我们的一周年终极星匣 🎆" }
+      ]
+    }
+  ];
+
+  // Flatten all 17 memories for lightbox navigation
+  var ALL_MEMORIES = [];
+  for (var si = 0; si < SEASONS.length; si++) {
+    for (var mi = 0; mi < SEASONS[si].memories.length; mi++) {
+      var item = SEASONS[si].memories[mi];
+      ALL_MEMORIES.push({
+        file: item.file,
+        title: item.title,
+        caption: item.caption,
+        alt: item.alt,
+        frame: item.frame,
+        seasonTitle: SEASONS[si].title
+      });
+    }
+  }
+
+  /* ========================================================================
+     2. STATE & TIME HANDLING (WITH PREVIEW-ONLY OVERRIDE)
+     ======================================================================== */
+
+  var state = {
+    mode: "countdown", // "countdown" | "anniversary"
+    activeTheme: "countdown",
+    tunnelBuilt: false,
+    curtainOpened: false,
+    quizIndex: 0,
+    quizUnlocked: false,
+    lightboxIndex: 0,
+    musicPlaying: false,
+    voicePlaying: false
+  };
+
+  /* PREVIEW-ONLY START */
+  var PREVIEW_TIMES = {
+    "1226": Date.parse("2026-12-26T20:15:00+08:00"),
+    "1229": Date.parse("2026-12-29T21:30:00+08:00"),
+    "1231": Date.parse("2026-12-31T23:45:00+08:00"),
+    "0101": Date.parse("2027-01-01T00:05:00+08:00")
+  };
+  var pvParam = "";
+  try { pvParam = (new URLSearchParams(window.location.search)).get("pv") || ""; } catch (e) {}
+  var previewKey = PREVIEW_TIMES[pvParam] ? pvParam : "0101";
+  var previewStartReal = Date.now();
+  /* PREVIEW-ONLY END */
+
+  function getNowTs() {
+    /* PREVIEW-ONLY START */
+    if (previewKey && PREVIEW_TIMES[previewKey]) {
+      return PREVIEW_TIMES[previewKey] + (Date.now() - previewStartReal);
+    }
+    /* PREVIEW-ONLY END */
+    return Date.now();
+  }
+
+  /* ========================================================================
+     3. AMBIENT MULTI-SEASON STARFIELD, PARTICLES & FIREWORKS CANVAS
+     ======================================================================== */
+
+  var THEMES = {
+    countdown: { top: [10, 12, 32], mid: [18, 16, 46], bot: [8, 7, 20], particle: "star" },
+    spring:    { top: [34, 15, 42], mid: [52, 22, 52], bot: [16, 10, 26], particle: "sakura" },
+    summer:    { top: [10, 22, 52], mid: [14, 34, 68], bot: [8, 12, 28], particle: "firefly" },
+    autumn:    { top: [46, 16, 28], mid: [66, 28, 30], bot: [18, 10, 18], particle: "maple" },
+    winter:    { top: [12, 26, 52], mid: [20, 42, 74], bot: [10, 15, 30], particle: "snow" },
+    finale:    { top: [48, 14, 30], mid: [30, 12, 34], bot: [12, 8, 20], particle: "gold" }
+  };
+
+  var canvas = document.getElementById("cosmos-canvas");
+  var ctx = canvas.getContext("2d");
+  var cw = 390;
+  var ch = 844;
+  var dpr = 1;
+  var currentRgb = {
+    top: [10, 12, 32],
+    mid: [18, 16, 46],
+    bot: [8, 7, 20]
+  };
+  var bgStars = [];
+  var floaters = [];
+  var fireworks = [];
+  var shootingStars = [];
+  var rafId = null;
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = window.innerWidth || 390;
+    ch = window.innerHeight || 844;
+    canvas.width = Math.floor(cw * dpr);
+    canvas.height = Math.floor(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function initParticles() {
+    bgStars = [];
+    for (var i = 0; i < 85; i++) {
+      bgStars.push({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        r: 0.6 + Math.random() * 1.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.012 + Math.random() * 0.025
+      });
+    }
+    floaters = [];
+    for (var j = 0; j < 28; j++) {
+      floaters.push({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: 0.25 + Math.random() * 0.55,
+        size: 2 + Math.random() * 3.8,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.03,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function launchFirework(x, y, count) {
+    var cx = typeof x === "number" ? x : cw * (0.2 + Math.random() * 0.6);
+    var cy = typeof y === "number" ? y : ch * (0.16 + Math.random() * 0.34);
+    var n = count || 36;
+    var palette = ["#fff6d6", "#f6d88b", "#ffb8d0", "#ffd27d", "#ffffff"];
+    for (var i = 0; i < n; i++) {
+      var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.18;
+      var spd = 1.4 + Math.random() * 3.6;
+      fireworks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        alpha: 1,
+        decay: 0.014 + Math.random() * 0.012,
+        size: 1.6 + Math.random() * 2.2,
+        color: palette[i % palette.length]
+      });
+    }
+  }
+
+  function launchFireworkSalvo(rounds) {
+    var total = rounds || 4;
+    for (var i = 0; i < total; i++) {
+      (function (idx) {
+        setTimeout(function () {
+          launchFirework(cw * (0.22 + Math.random() * 0.56), ch * (0.15 + Math.random() * 0.32), 40);
+        }, idx * 280);
+      })(i);
+    }
+  }
+
+  function lerpArr(curr, target, t) {
+    for (var i = 0; i < 3; i++) {
+      curr[i] += (target[i] - curr[i]) * t;
+    }
+  }
+
+  function rgbStr(a) {
+    return "rgb(" + Math.round(a[0]) + "," + Math.round(a[1]) + "," + Math.round(a[2]) + ")";
+  }
+
+  function drawFrame() {
+    var theme = THEMES[state.activeTheme] || THEMES.countdown;
+    lerpArr(currentRgb.top, theme.top, 0.045);
+    lerpArr(currentRgb.mid, theme.mid, 0.045);
+    lerpArr(currentRgb.bot, theme.bot, 0.045);
+
+    var grad = ctx.createLinearGradient(0, 0, 0, ch);
+    grad.addColorStop(0, rgbStr(currentRgb.top));
+    grad.addColorStop(0.55, rgbStr(currentRgb.mid));
+    grad.addColorStop(1, rgbStr(currentRgb.bot));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Subtle warm radial glow near top center
+    var glow = ctx.createRadialGradient(cw * 0.5, ch * 0.18, 10, cw * 0.5, ch * 0.18, cw * 0.72);
+    glow.addColorStop(0, "rgba(246, 216, 139, 0.11)");
+    glow.addColorStop(1, "rgba(246, 216, 139, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Twinkling stars
+    for (var i = 0; i < bgStars.length; i++) {
+      var s = bgStars[i];
+      s.phase += s.speed;
+      var a = 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(s.phase));
+      ctx.fillStyle = "rgba(255, 246, 224, " + a.toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Occasional shooting star
+    if (Math.random() < 0.006 && shootingStars.length < 2) {
+      shootingStars.push({
+        x: Math.random() * cw * 0.8 + cw * 0.1,
+        y: Math.random() * ch * 0.3,
+        vx: -5 - Math.random() * 3,
+        vy: 2.2 + Math.random() * 1.5,
+        life: 1
+      });
+    }
+    for (var ss = shootingStars.length - 1; ss >= 0; ss--) {
+      var st = shootingStars[ss];
+      st.x += st.vx;
+      st.y += st.vy;
+      st.life -= 0.025;
+      if (st.life <= 0) {
+        shootingStars.splice(ss, 1);
+        continue;
+      }
+      ctx.strokeStyle = "rgba(255, 242, 204, " + (st.life * 0.75).toFixed(2) + ")";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(st.x, st.y);
+      ctx.lineTo(st.x - st.vx * 5, st.y - st.vy * 5);
+      ctx.stroke();
+    }
+
+    // Season-specific floating particles
+    var pType = theme.particle;
+    for (var j = 0; j < floaters.length; j++) {
+      var f = floaters[j];
+      f.phase += 0.02;
+      f.angle += f.spin;
+      if (pType === "firefly") {
+        f.x += Math.sin(f.phase) * 0.45;
+        f.y -= f.vy * 0.45;
+        if (f.y < -12) { f.y = ch + 12; f.x = Math.random() * cw; }
+        var fa = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(f.phase * 2));
+        ctx.fillStyle = "rgba(255, 224, 128, " + fa.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.size * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        f.x += f.vx + Math.sin(f.phase) * 0.3;
+        f.y += f.vy;
+        if (f.y > ch + 14) { f.y = -14; f.x = Math.random() * cw; }
+        if (f.x < -14) f.x = cw + 14;
+        if (f.x > cw + 14) f.x = -14;
+
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle);
+        if (pType === "sakura") {
+          ctx.fillStyle = "rgba(255, 196, 218, 0.58)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, f.size * 1.1, f.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (pType === "maple") {
+          ctx.fillStyle = "rgba(246, 178, 102, 0.58)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, f.size * 1.15, f.size * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (pType === "snow") {
+          ctx.fillStyle = "rgba(235, 245, 255, 0.65)";
+          ctx.beginPath();
+          ctx.arc(0, 0, f.size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(246, 216, 139, 0.48)";
+          ctx.beginPath();
+          ctx.arc(0, 0, f.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // Fireworks particles
+    for (var k = fireworks.length - 1; k >= 0; k--) {
+      var p = fireworks[k];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.045;
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) {
+        fireworks.splice(k, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    rafId = window.requestAnimationFrame(drawFrame);
+  }
+
+  /* ========================================================================
+     4. GENTLE WEBAUDIO MUSIC BOX SYNTHESIZER (ZERO EXTERNAL FILES)
+     ======================================================================== */
+
+  var audioCtx = null;
+  var musicTimer = null;
+  var melodyIdx = 0;
+  // Warm pentatonic music-box arpeggio (Hz)
+  var MELODY = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33, 440.0, 523.25, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25];
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  }
+
+  function playChime(freq, duration, volume) {
+    if (!audioCtx) return;
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume || 0.06, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 1.2));
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + (duration || 1.2) + 0.05);
+  }
+
+  function startMusic() {
+    ensureAudioCtx();
+    if (state.musicPlaying) return;
+    state.musicPlaying = true;
+    updateAudioUI();
+    playChime(MELODY[melodyIdx % MELODY.length], 1.4, 0.055);
+    melodyIdx++;
+    musicTimer = setInterval(function () {
+      if (!state.musicPlaying) return;
+      playChime(MELODY[melodyIdx % MELODY.length], 1.4, 0.05);
+      melodyIdx++;
+    }, 680);
+  }
+
+  function stopMusic() {
+    state.musicPlaying = false;
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+    updateAudioUI();
+  }
+
+  function updateAudioUI() {
+    var btn = document.getElementById("audio-toggle");
+    var lbl = document.getElementById("audio-label");
+    if (state.musicPlaying) {
+      btn.classList.add("playing");
+      lbl.textContent = "播放中";
+    } else {
+      btn.classList.remove("playing");
+      lbl.textContent = "音乐盒";
+    }
+  }
+
+  /* ========================================================================
+     5. TOAST HELPER & IMAGE RETRY HELPER
+     ======================================================================== */
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.add("hidden");
+    }, 2600);
+  }
+
+  function attachRetry(imgEl, baseSrc) {
+    imgEl.setAttribute("data-retry", "0");
+    imgEl.onerror = function () {
+      var n = parseInt(imgEl.getAttribute("data-retry") || "0", 10) + 1;
+      if (n > 3) return;
+      imgEl.setAttribute("data-retry", String(n));
+      var delays = [600, 1500, 3000];
+      setTimeout(function () {
+        imgEl.src = baseSrc + "?r=" + n;
+      }, delays[n - 1]);
+    };
+  }
+
+  /* ========================================================================
+     6. PART A: 7-DAY COUNTDOWN RENDERING
+     ======================================================================== */
+
+  function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function renderCountdownClock() {
+    var now = getNowTs();
+    var diff = Math.max(0, ANNIVERSARY_TS - now);
+    var totalSec = Math.floor(diff / 1000);
+    var days = Math.floor(totalSec / 86400);
+    var hours = Math.floor((totalSec % 86400) / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+    document.getElementById("cd-days").textContent = pad2(days);
+    document.getElementById("cd-hours").textContent = pad2(hours);
+    document.getElementById("cd-mins").textContent = pad2(mins);
+    document.getElementById("cd-secs").textContent = pad2(secs);
+  }
+
+  function renderConstellation() {
+    var now = getNowTs();
+    var container = document.getElementById("star-nodes");
+    container.innerHTML = "";
+    var unlockedCount = 0;
+
+    for (var i = 0; i < COUNTDOWN_STARS.length; i++) {
+      (function (star) {
+        var isUnlocked = now >= star.unlockTs;
+        if (isUnlocked) unlockedCount++;
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "star-node " + (isUnlocked ? "unlocked" : "locked");
+        btn.style.left = star.x + "%";
+        btn.style.top = star.y + "%";
+        btn.setAttribute("data-star-id", String(star.id));
+
+        btn.innerHTML =
+          '<span class="star-orb">' + (isUnlocked ? "&#10022;" : "&#128274;") + "</span>" +
+          '<span class="star-meta">' +
+            '<span class="star-date">' + star.dateLabel + "</span>" +
+            '<span class="star-label">' + (isUnlocked ? star.shortTitle : "零点解锁") + "</span>" +
+          "</span>";
+
+        btn.addEventListener("click", function () {
+          if (isUnlocked) {
+            openNoteModal(star);
+            launchFirework(cw * 0.5, ch * 0.3, 24);
+          } else {
+            btn.classList.remove("shake");
+            void btn.offsetWidth;
+            btn.classList.add("shake");
+            showToast("12 月 " + star.dateLabel.split(".")[1] + " 日 00:00 点亮这颗星星 ✨");
+          }
+        });
+
+        container.appendChild(btn);
+      })(COUNTDOWN_STARS[i]);
+    }
+
+    document.getElementById("cd-progress-text").textContent =
+      "已点亮 " + unlockedCount + " / " + COUNTDOWN_STARS.length + " 颗倒数星辰";
+  }
+
+  function openNoteModal(star) {
+    document.getElementById("note-modal-date").textContent = "2026." + star.dateLabel + " · 每日星辰情书";
+    document.getElementById("note-modal-title").textContent = star.heading;
+    document.getElementById("note-modal-body").textContent = star.body;
+    document.getElementById("note-modal").classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeNoteModal() {
+    document.getElementById("note-modal").classList.add("hidden");
+    document.body.classList.remove("modal-open");
+  }
+
+  function runTeaseCountdown() {
+    var overlay = document.getElementById("tease-overlay");
+    var numEl = document.getElementById("tease-number");
+    var capEl = document.getElementById("tease-caption");
+    overlay.classList.remove("hidden");
+    capEl.textContent = "跨年烟花预演中…";
+    var steps = ["3", "2", "1", "2027"];
+    var idx = 0;
+
+    function tick() {
+      numEl.textContent = steps[idx];
+      if (steps[idx] === "2027") {
+        capEl.textContent = "1 月 1 日零点一到，我们的 365 天时光宇宙就会为你点亮 ✨";
+        launchFireworkSalvo(4);
+        ensureAudioCtx();
+        playChime(783.99, 1.5, 0.06);
+        setTimeout(function () { playChime(1046.5, 1.8, 0.06); }, 180);
+        setTimeout(function () {
+          overlay.classList.add("hidden");
+        }, 2300);
+        return;
+      }
+      ensureAudioCtx();
+      playChime(523.25 + idx * 80, 0.6, 0.05);
+      idx++;
+      setTimeout(tick, 760);
+    }
+    tick();
+  }
+
+  /* ========================================================================
+     7. PART B: JAN 1 SEASONAL TIME TUNNEL (BUILT STRICTLY IN ANNIVERSARY MODE)
+     ======================================================================== */
+
+  function buildTimeTunnel() {
+    if (state.tunnelBuilt) return;
+    state.tunnelBuilt = true;
+
+    var root = document.getElementById("seasons-container");
+    root.innerHTML = "";
+    var globalIdx = 0;
+
+    for (var s = 0; s < SEASONS.length; s++) {
+      var season = SEASONS[s];
+      var sec = document.createElement("section");
+      sec.className = "season-chapter";
+      sec.id = "chapter-" + season.key;
+      sec.setAttribute("data-season", season.key);
+
+      var header = document.createElement("div");
+      header.className = "chapter-header";
+      header.innerHTML =
+        '<span class="chapter-num">' + season.num + "</span>" +
+        '<h2 class="chapter-title">' + season.title + "</h2>" +
+        '<p class="chapter-desc">' + season.desc + "</p>";
+      sec.appendChild(header);
+
+      var list = document.createElement("div");
+      list.className = "memory-list";
+
+      for (var m = 0; m < season.memories.length; m++) {
+        (function (mem, memIndex) {
+          var card = document.createElement("article");
+          card.className = "memory-card";
+
+          var stage = document.createElement("div");
+          stage.className = "memory-stage";
+
+          var frame = document.createElement("div");
+          frame.className = "memory-frame" + (mem.frame === "wide" ? " is-wide" : mem.frame === "portrait" ? " is-portrait" : "");
+
+          var img = document.createElement("img");
+          var baseSrc = "assets/" + mem.file;
+          img.src = baseSrc;
+          img.alt = mem.alt;
+          img.loading = "lazy";
+          img.decoding = "async";
+          attachRetry(img, baseSrc);
+
+          var zoomPill = document.createElement("span");
+          zoomPill.className = "memory-zoom-pill";
+          zoomPill.textContent = "点图全屏";
+
+          frame.appendChild(img);
+          frame.appendChild(zoomPill);
+          stage.appendChild(frame);
+
+          stage.addEventListener("click", function () {
+            openLightbox(memIndex);
+          });
+
+          var body = document.createElement("div");
+          body.className = "memory-body";
+          body.innerHTML =
+            '<span class="memory-index">MEMORY ' + pad2(memIndex + 1) + " / 17</span>" +
+            '<h3 class="memory-title">' + mem.title + "</h3>" +
+            '<p class="memory-caption">' + mem.caption + "</p>";
+
+          card.appendChild(stage);
+          card.appendChild(body);
+          list.appendChild(card);
+        })(season.memories[m], globalIdx);
+        globalIdx++;
+      }
+
+      sec.appendChild(list);
+      root.appendChild(sec);
+    }
+
+    initSeasonObserver();
+    renderQuiz();
+    initVoiceWave();
+  }
+
+  function initSeasonObserver() {
+    var sections = document.querySelectorAll("[data-season]");
+    var railBtns = document.querySelectorAll(".rail-item");
+
+    function setActiveSeason(key) {
+      if (state.mode !== "anniversary") return;
+      state.activeTheme = key;
+      for (var i = 0; i < railBtns.length; i++) {
+        if (railBtns[i].getAttribute("data-season") === key) {
+          railBtns[i].classList.add("active");
+        } else {
+          railBtns[i].classList.remove("active");
+        }
+      }
+    }
+
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            var k = entries[i].target.getAttribute("data-season");
+            if (k) setActiveSeason(k);
+          }
+        }
+      }, { rootMargin: "-30% 0px -55% 0px", threshold: 0.01 });
+
+      for (var j = 0; j < sections.length; j++) {
+        obs.observe(sections[j]);
+      }
+    }
+
+    for (var b = 0; b < railBtns.length; b++) {
+      railBtns[b].addEventListener("click", function () {
+        var k = this.getAttribute("data-season");
+        var target = document.getElementById("chapter-" + k);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveSeason(k);
+        }
+      });
+    }
+  }
+
+  /* ========================================================================
+     8. FULLSCREEN PHOTO LIGHTBOX
+     ======================================================================== */
+
+  function openLightbox(idx) {
+    state.lightboxIndex = (idx + ALL_MEMORIES.length) % ALL_MEMORIES.length;
+    var mem = ALL_MEMORIES[state.lightboxIndex];
+    var img = document.getElementById("lightbox-img");
+    var baseSrc = "assets/" + mem.file;
+    img.src = baseSrc;
+    img.alt = mem.alt;
+    attachRetry(img, baseSrc);
+    document.getElementById("lightbox-season").textContent = mem.seasonTitle;
+    document.getElementById("lightbox-title").textContent = mem.title;
+    document.getElementById("lightbox-caption").textContent = mem.caption;
+    document.getElementById("lb-counter").textContent = (state.lightboxIndex + 1) + " / " + ALL_MEMORIES.length;
+    document.getElementById("lightbox-modal").classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeLightbox() {
+    document.getElementById("lightbox-modal").classList.add("hidden");
+    document.body.classList.remove("modal-open");
+  }
+
+  /* ========================================================================
+     9. PART C: 3 COUPLE MINI-QUESTIONS + VOICE PLAYER + ULTIMATE LETTER
+     ======================================================================== */
+
+  function renderQuiz() {
+    if (state.quizUnlocked) return;
+    var qObj = QUIZ_QUESTIONS[state.quizIndex];
+    document.getElementById("quiz-question").textContent = qObj.q;
+    document.getElementById("quiz-feedback").textContent = "";
+
+    var steps = document.querySelectorAll(".quiz-step");
+    for (var s = 0; s < steps.length; s++) {
+      steps[s].classList.remove("active", "done");
+      if (s < state.quizIndex) steps[s].classList.add("done");
+      else if (s === state.quizIndex) steps[s].classList.add("active");
+    }
+
+    var optsWrap = document.getElementById("quiz-options");
+    optsWrap.innerHTML = "";
+    for (var i = 0; i < qObj.options.length; i++) {
+      (function (opt) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-opt";
+        btn.textContent = opt.text;
+        btn.addEventListener("click", function () {
+          var fb = document.getElementById("quiz-feedback");
+          if (opt.ok) {
+            btn.classList.add("correct");
+            fb.textContent = opt.msg;
+            ensureAudioCtx();
+            playChime(783.99, 0.9, 0.055);
+            var allBtns = optsWrap.querySelectorAll("button");
+            for (var k = 0; k < allBtns.length; k++) allBtns[k].disabled = true;
+
+            setTimeout(function () {
+              if (state.quizIndex < QUIZ_QUESTIONS.length - 1) {
+                state.quizIndex++;
+                renderQuiz();
+              } else {
+                unlockFinale();
+              }
+            }, 720);
+          } else {
+            btn.classList.add("wrong");
+            fb.textContent = opt.msg;
+          }
+        });
+        optsWrap.appendChild(btn);
+      })(qObj.options[i]);
+    }
+  }
+
+  function unlockFinale() {
+    state.quizUnlocked = true;
+    document.getElementById("quiz-box").classList.add("hidden");
+    var unlocked = document.getElementById("finale-unlocked");
+    unlocked.classList.remove("hidden");
+    state.activeTheme = "finale";
+    launchFireworkSalvo(6);
+
+    // Staggered fade-in for the ultimate letter paragraphs
+    var paras = document.querySelectorAll("#letter-body p");
+    for (var i = 0; i < paras.length; i++) {
+      (function (p, idx) {
+        setTimeout(function () {
+          p.classList.add("visible");
+        }, 220 + idx * 260);
+      })(paras[i], i);
+    }
+  }
+
+  // Voice Note Player (supports real VOICE_SRC audio file OR built-in gentle WebAudio preview)
+  var voiceAudioEl = null;
+  var voiceTimer = null;
+  var voiceElapsed = 0;
+  var VOICE_FALLBACK_DURATION = 18;
+  var voiceWaveBars = [];
+
+  function initVoiceWave() {
+    var wave = document.getElementById("voice-wave");
+    if (wave.children.length > 0) return;
+    var heights = [12, 22, 16, 30, 20, 34, 18, 26, 36, 22, 14, 28, 34, 20, 30, 16, 26, 32, 18, 24, 14, 20];
+    voiceWaveBars = [];
+    for (var i = 0; i < heights.length; i++) {
+      var bar = document.createElement("span");
+      bar.className = "wave-bar";
+      bar.style.height = heights[i] + "px";
+      wave.appendChild(bar);
+      voiceWaveBars.push({ el: bar, base: heights[i] });
+    }
+  }
+
+  function formatSec(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    return pad2(Math.floor(s / 60)) + ":" + pad2(s % 60);
+  }
+
+  function toggleVoicePlayer() {
+    var card = document.querySelector(".voice-card");
+    var icon = document.getElementById("voice-play-icon");
+    var fill = document.getElementById("voice-bar-fill");
+    var timeEl = document.getElementById("voice-time");
+    var noteEl = document.getElementById("voice-note");
+
+    if (VOICE_SRC) {
+      if (!voiceAudioEl) {
+        voiceAudioEl = new Audio(VOICE_SRC);
+        voiceAudioEl.addEventListener("ended", function () {
+          stopVoiceUI();
+        });
+      }
+      if (!state.voicePlaying) {
+        state.voicePlaying = true;
+        card.classList.add("playing");
+        icon.innerHTML = "&#10074;&#10074;";
+        noteEl.textContent = "正在播放老陈的一周年原声语音…";
+        voiceAudioEl.play();
+        voiceTimer = setInterval(function () {
+          var dur = voiceAudioEl.duration || 30;
+          var cur = voiceAudioEl.currentTime || 0;
+          fill.style.width = Math.min(100, (cur / dur) * 100) + "%";
+          timeEl.textContent = formatSec(cur) + " / " + formatSec(dur);
+          animateVoiceBars();
+        }, 200);
+      } else {
+        voiceAudioEl.pause();
+        stopVoiceUI();
+      }
+      return;
+    }
+
+    // Fallback gentle ambient melody until Sherman drops assets/voice.mp3 in
+    if (!state.voicePlaying) {
+      ensureAudioCtx();
+      state.voicePlaying = true;
+      card.classList.add("playing");
+      icon.innerHTML = "&#10074;&#10074;";
+      noteEl.textContent = "老陈的专属语音位已就绪 · 正在播放温暖八音盒旋律，录音放入后即可播放原声";
+      var notes = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25];
+      var step = 0;
+      voiceTimer = setInterval(function () {
+        voiceElapsed += 0.25;
+        if (Math.floor(voiceElapsed * 4) % 3 === 0) {
+          playChime(notes[step % notes.length], 1.1, 0.055);
+          step++;
+        }
+        animateVoiceBars();
+        var pct = Math.min(100, (voiceElapsed / VOICE_FALLBACK_DURATION) * 100);
+        fill.style.width = pct + "%";
+        timeEl.textContent = formatSec(voiceElapsed) + " / " + formatSec(VOICE_FALLBACK_DURATION);
+        if (voiceElapsed >= VOICE_FALLBACK_DURATION) {
+          voiceElapsed = 0;
+          stopVoiceUI();
+        }
+      }, 250);
+    } else {
+      stopVoiceUI();
+    }
+  }
+
+  function animateVoiceBars() {
+    for (var i = 0; i < voiceWaveBars.length; i++) {
+      var h = 10 + Math.floor(Math.random() * 28);
+      voiceWaveBars[i].el.style.height = h + "px";
+    }
+  }
+
+  function stopVoiceUI() {
+    state.voicePlaying = false;
+    if (voiceTimer) {
+      clearInterval(voiceTimer);
+      voiceTimer = null;
+    }
+    var card = document.querySelector(".voice-card");
+    if (card) card.classList.remove("playing");
+    var icon = document.getElementById("voice-play-icon");
+    if (icon) icon.innerHTML = "&#9654;";
+    for (var i = 0; i < voiceWaveBars.length; i++) {
+      voiceWaveBars[i].el.style.height = voiceWaveBars[i].base + "px";
+    }
+  }
+
+  /* ========================================================================
+     10. PART D: HIGH-RES 1080x1920 KEEPSAKE POSTER GENERATOR
+     ======================================================================== */
+
+  function generateKeepsakePoster() {
+    var c = document.createElement("canvas");
+    c.width = 1080;
+    c.height = 1920;
+    var g = c.getContext("2d");
+
+    // Deep velvet midnight-burgundy gradient
+    var bg = g.createLinearGradient(0, 0, 0, 1920);
+    bg.addColorStop(0, "#120c24");
+    bg.addColorStop(0.42, "#2c1129");
+    bg.addColorStop(0.78, "#1b0d24");
+    bg.addColorStop(1, "#0b0816");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 1080, 1920);
+
+    // Warm champagne glow
+    var rad = g.createRadialGradient(540, 520, 40, 540, 520, 560);
+    rad.addColorStop(0, "rgba(246, 216, 139, 0.22)");
+    rad.addColorStop(1, "rgba(246, 216, 139, 0)");
+    g.fillStyle = rad;
+    g.fillRect(0, 0, 1080, 1920);
+
+    // Scatter delicate stars
+    for (var i = 0; i < 110; i++) {
+      var sx = (i * 97 + 43) % 1040 + 20;
+      var sy = (i * 173 + 61) % 1840 + 40;
+      var sr = (i % 3 === 0) ? 2.4 : 1.3;
+      g.fillStyle = i % 4 === 0 ? "rgba(246, 216, 139, 0.72)" : "rgba(255, 248, 232, 0.45)";
+      g.beginPath();
+      g.arc(sx, sy, sr, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // Double editorial gold border
+    g.strokeStyle = "rgba(246, 216, 139, 0.52)";
+    g.lineWidth = 2.5;
+    g.strokeRect(56, 56, 968, 1808);
+    g.strokeStyle = "rgba(246, 216, 139, 0.22)";
+    g.lineWidth = 1.2;
+    g.strokeRect(74, 74, 932, 1772);
+
+    // Starry Crown Emblem
+    g.save();
+    g.translate(540, 220);
+    g.strokeStyle = "rgba(246, 216, 139, 0.55)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(0, 0, 62, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = "#f6d88b";
+    g.font = "54px Georgia, serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("✦", 0, 4);
+    g.restore();
+
+    // Header typography
+    g.textAlign = "center";
+    g.fillStyle = "rgba(246, 216, 139, 0.85)";
+    g.font = "500 28px -apple-system, 'PingFang SC', sans-serif";
+    g.fillText("2026  →  2027  ·  365 DAYS", 540, 345);
+
+    g.fillStyle = "#fff7e5";
+    g.font = "600 76px 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif";
+    g.fillText("老陈 ♥ 嫣宝", 540, 455);
+
+    g.fillStyle = "#f6d88b";
+    g.font = "600 46px 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif";
+    g.fillText("一周年快乐", 540, 535);
+
+    // Gold divider
+    g.strokeStyle = "rgba(246, 216, 139, 0.45)";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(320, 595);
+    g.lineTo(760, 595);
+    g.stroke();
+
+    // Stats Box
+    g.fillStyle = "rgba(255, 255, 255, 0.05)";
+    g.fillRect(130, 650, 820, 210);
+    g.strokeStyle = "rgba(246, 216, 139, 0.32)";
+    g.strokeRect(130, 650, 820, 210);
+
+    var stats = [
+      { v: "365 天", l: "并肩相伴" },
+      { v: "8,760 小时", l: "日夜牵挂" },
+      { v: "17+ 瞬间", l: "四季珍藏" }
+    ];
+    for (var st = 0; st < stats.length; st++) {
+      var bx = 266 + st * 274;
+      g.fillStyle = "#f6d88b";
+      g.font = "600 44px 'Songti SC', Georgia, serif";
+      g.fillText(stats[st].v, bx, 745);
+      g.fillStyle = "rgba(248, 243, 234, 0.78)";
+      g.font = "400 26px -apple-system, 'PingFang SC', sans-serif";
+      g.fillText(stats[st].l, bx, 805);
+    }
+
+    // 2027 Promises Section
+    g.fillStyle = "#fff6e0";
+    g.font = "600 40px 'Songti SC', 'STSong', Georgia, serif";
+    g.fillText("2027 年的 3 个约定", 540, 985);
+
+    var promises = [
+      "01 · 一起去真正的冬日雪原，穿新雪鞋看一场大雪",
+      "02 · 换季的第一杯奶茶与每个晚安，永远不缺席",
+      "03 · 把今年的 17 个瞬间，续写成一辈子的回忆"
+    ];
+    g.textAlign = "left";
+    for (var pr = 0; pr < promises.length; pr++) {
+      var py = 1090 + pr * 120;
+      g.fillStyle = "rgba(246, 216, 139, 0.08)";
+      g.fillRect(130, py - 56, 820, 86);
+      g.strokeStyle = "rgba(246, 216, 139, 0.28)";
+      g.strokeRect(130, py - 56, 820, 86);
+      g.fillStyle = "#f8f3ea";
+      g.font = "400 30px 'Songti SC', 'PingFang SC', serif";
+      g.fillText(promises[pr], 164, py - 2);
+    }
+
+    // Closing Quote
+    g.textAlign = "center";
+    g.fillStyle = "rgba(248, 243, 234, 0.86)";
+    g.font = "400 34px 'Songti SC', 'STSong', Georgia, serif";
+    g.fillText("“ 这个冬天，想和你一起看雪，也想和你一起变老。”", 540, 1550);
+
+    // Footer Date
+    g.fillStyle = "#f6d88b";
+    g.font = "600 34px Georgia, serif";
+    g.fillText("2027 . 01 . 01", 540, 1690);
+
+    g.fillStyle = "rgba(246, 216, 139, 0.72)";
+    g.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
+    g.fillText("老陈 & 嫣宝 · 365 天时光宇宙", 540, 1755);
+
+    var dataUrl = c.toDataURL("image/png");
+    var posterImg = document.getElementById("poster-img");
+    posterImg.src = dataUrl;
+    var dl = document.getElementById("poster-download");
+    dl.href = dataUrl;
+
+    document.getElementById("poster-modal").classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
+  function closePosterModal() {
+    document.getElementById("poster-modal").classList.add("hidden");
+    document.body.classList.remove("modal-open");
+  }
+
+  /* ========================================================================
+     11. VIEW ORCHESTRATION & EVENTS
+     ======================================================================== */
+
+  function syncMode() {
+    var now = getNowTs();
+    var isAnniversary = now >= ANNIVERSARY_TS;
+    var cdView = document.getElementById("countdown-view");
+    var annView = document.getElementById("anniversary-view");
+
+    if (isAnniversary) {
+      state.mode = "anniversary";
+      cdView.classList.add("hidden");
+      annView.classList.remove("hidden");
+      buildTimeTunnel();
+      if (!state.curtainOpened) {
+        state.activeTheme = "finale";
+        document.getElementById("opening-curtain").classList.remove("hidden", "fade-out");
+        document.getElementById("tunnel-shell").classList.add("hidden");
+      } else {
+        document.getElementById("opening-curtain").classList.add("hidden");
+        document.getElementById("tunnel-shell").classList.remove("hidden");
+      }
+    } else {
+      state.mode = "countdown";
+      state.activeTheme = "countdown";
+      annView.classList.add("hidden");
+      cdView.classList.remove("hidden");
+      renderCountdownClock();
+      renderConstellation();
+    }
+  }
+
+  function openCurtain() {
+    state.curtainOpened = true;
+    launchFireworkSalvo(5);
+    if (!state.musicPlaying) startMusic();
+    var curtain = document.getElementById("opening-curtain");
+    var shell = document.getElementById("tunnel-shell");
+    curtain.classList.add("fade-out");
+    shell.classList.remove("hidden");
+    state.activeTheme = "spring";
+    setTimeout(function () {
+      curtain.classList.add("hidden");
+      window.scrollTo(0, 0);
+    }, 680);
+  }
+
+  function bindEvents() {
+    window.addEventListener("resize", function () {
+      resizeCanvas();
+      initParticles();
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && !rafId) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    });
+
+    document.getElementById("audio-toggle").addEventListener("click", function () {
+      if (state.musicPlaying) stopMusic();
+      else startMusic();
+    });
+
+    document.getElementById("tease-btn").addEventListener("click", runTeaseCountdown);
+    document.getElementById("note-modal-close").addEventListener("click", closeNoteModal);
+    document.getElementById("note-modal").addEventListener("click", function (e) {
+      if (e.target === this) closeNoteModal();
+    });
+
+    document.getElementById("enter-tunnel-btn").addEventListener("click", openCurtain);
+
+    document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+    document.getElementById("lightbox-modal").addEventListener("click", function (e) {
+      if (e.target === this) closeLightbox();
+    });
+    document.getElementById("lb-prev").addEventListener("click", function () {
+      openLightbox(state.lightboxIndex - 1);
+    });
+    document.getElementById("lb-next").addEventListener("click", function () {
+      openLightbox(state.lightboxIndex + 1);
+    });
+
+    document.getElementById("voice-play-btn").addEventListener("click", toggleVoicePlayer);
+    document.getElementById("generate-poster-btn").addEventListener("click", generateKeepsakePoster);
+    document.getElementById("poster-modal-close").addEventListener("click", closePosterModal);
+    document.getElementById("poster-modal").addEventListener("click", function (e) {
+      if (e.target === this) closePosterModal();
+    });
+
+    /* PREVIEW-ONLY START */
+    var pvBtns = document.querySelectorAll(".pv-btn");
+    for (var i = 0; i < pvBtns.length; i++) {
+      pvBtns[i].classList.toggle("active", pvBtns[i].getAttribute("data-pv") === previewKey);
+      pvBtns[i].addEventListener("click", function () {
+        previewKey = this.getAttribute("data-pv");
+        previewStartReal = Date.now();
+        for (var j = 0; j < pvBtns.length; j++) {
+          pvBtns[j].classList.toggle("active", pvBtns[j] === this);
+        }
+        if (previewKey === "0101") {
+          state.curtainOpened = false;
+        }
+        window.scrollTo(0, 0);
+        syncMode();
+      });
+    }
+    /* PREVIEW-ONLY END */
+  }
+
+  function boot() {
+    resizeCanvas();
+    initParticles();
+    bindEvents();
+    syncMode();
+    rafId = window.requestAnimationFrame(drawFrame);
+
+    setInterval(function () {
+      if (state.mode === "countdown") {
+        renderCountdownClock();
+        if (getNowTs() >= ANNIVERSARY_TS) {
+          syncMode();
+        }
+      }
+    }, 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();

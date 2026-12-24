@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0918" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>老陈 &amp; 嫣宝 · 365 天时光宇宙</title>
+  <meta name="description" content="2026 → 2027，老陈送给嫣宝的一周年时光宇宙。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23160c1f' stroke='%23f6d88b' stroke-width='2.5'/%3E%3Cpath d='M32 12l4.8 14.2L51 31l-14.2 4.8L32 50l-4.8-14.2L13 31l14.2-4.8z' fill='%23f6d88b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fixed Top Bar -->
+  <header class="top-bar" id="top-bar">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>老陈 &hearts; 嫣宝 &middot; 365</span>
+    </div>
+    <button type="button" class="audio-pill" id="audio-toggle" aria-label="切换音乐盒">
+      <span class="audio-icon" id="audio-icon">&#9834;</span>
+      <span id="audio-label">音乐盒</span>
+    </button>
+  </header>
+
+  <!-- PART A: 7-DAY COUNTDOWN CONSTELLATION (Dec 25 - Dec 31, 2026 UTC+8) -->
+  <main id="countdown-view" class="view hidden" aria-label="一周年倒数星辰">
+    <section class="cd-hero">
+      <p class="eyebrow">2026 &rarr; 2027 &middot; 1ST ANNIVERSARY</p>
+      <h1 class="cd-title">365 天时光宇宙</h1>
+      <p class="cd-sub">距离我们的一周年，每天零点为你点亮一颗星</p>
+
+      <div class="central-star-card">
+        <div class="central-star-halo" aria-hidden="true"></div>
+        <div class="central-star-badge">2027.01.01 &middot; 00:00</div>
+        <p class="cd-label">距我们的一周年还有</p>
+        <div class="cd-clock" id="cd-clock">
+          <div class="cd-unit"><span id="cd-days">00</span><small>天</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span id="cd-hours">00</span><small>时</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span id="cd-mins">00</span><small>分</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span id="cd-secs">00</span><small>秒</small></div>
+        </div>
+        <button type="button" class="tease-btn" id="tease-btn">
+          <span>&#10024; 预演跨年 3-2-1 烟花</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="constellation-section">
+      <div class="constellation-header">
+        <h2>七日倒数星图</h2>
+        <p id="cd-progress-text">已点亮 0 / 6 颗倒数星辰</p>
+      </div>
+
+      <div class="constellation-map" id="constellation-map">
+        <svg class="constellation-svg" viewBox="0 0 340 420" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 74 44 C 140 62, 210 72, 264 106 C 220 148, 130 156, 82 198 C 146 232, 218 242, 262 284 C 212 324, 136 336, 92 372" fill="none" stroke="rgba(246,216,139,0.28)" stroke-width="1.4" stroke-dasharray="4 5" />
+        </svg>
+        <div class="star-nodes" id="star-nodes"></div>
+      </div>
+
+      <div class="cd-footer-note">
+        <p>1 月 1 日 00:00（北京时间 / 马来西亚时间）</p>
+        <p>四季时光长廊、17 个珍藏瞬间与一周年终极秘密将准时为你开启</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- PART B/C/D: JAN 1, 2027 FULL ANNIVERSARY EXPERIENCE -->
+  <div id="anniversary-view" class="view hidden">
+    <!-- Opening Curtain -->
+    <section class="opening-curtain" id="opening-curtain">
+      <div class="curtain-inner">
+        <div class="curtain-crest" aria-hidden="true">
+          <span class="crest-ring"></span>
+          <span class="crest-star">&#10022;</span>
+        </div>
+        <p class="eyebrow">2026.01.01 &mdash; 2027.01.01</p>
+        <h1 class="curtain-title">365 天时光宇宙</h1>
+        <p class="curtain-names">老陈 &hearts; 嫣宝 &middot; 一周年快乐</p>
+        <p class="curtain-poem">
+          三百六十五次日落与星河，<br />
+          把春夏秋冬都走成了我们的专属宇宙。
+        </p>
+        <button type="button" class="gold-cta" id="enter-tunnel-btn">
+          <span>&#10024; 开启我们的一周年</span>
+        </button>
+        <p class="curtain-hint">轻触开启烟花与四季时光长廊</p>
+      </div>
+    </section>
+
+    <!-- Main Tunnel Content (revealed after curtain) -->
+    <div class="tunnel-shell hidden" id="tunnel-shell">
+      <!-- Sticky Season Progress Rail -->
+      <nav class="season-rail" id="season-rail" aria-label="四季章节导航">
+        <button type="button" class="rail-item active" data-season="spring">春</button>
+        <button type="button" class="rail-item" data-season="summer">夏</button>
+        <button type="button" class="rail-item" data-season="autumn">秋</button>
+        <button type="button" class="rail-item" data-season="winter">冬</button>
+        <button type="button" class="rail-item" data-season="finale">2027</button>
+      </nav>
+
+      <!-- Tunnel Intro Banner -->
+      <section class="tunnel-intro">
+        <p class="eyebrow">OUR 365-DAY TIME TUNNEL</p>
+        <h2 class="tunnel-intro-title">沿着四季，再走一遍我们的 2026</h2>
+        <p class="tunnel-intro-desc">向下轻滑，天空会随季节流转；轻点任意一张照片可全屏珍藏。</p>
+        <div class="scroll-cue" aria-hidden="true"><span></span></div>
+      </section>
+
+      <!-- 4 Seasons Container (populated strictly in Anniversary mode) -->
+      <div id="seasons-container"></div>
+
+      <!-- PART C: 3 Couple Questions -> Ultimate Letter + Voice Note Slot -->
+      <section class="finale-chapter" id="chapter-finale" data-season="finale">
+        <div class="chapter-header">
+          <span class="chapter-num">CHAPTER 05 &middot; 2027</span>
+          <h2 class="chapter-title">一周年秘密星匣</h2>
+          <p class="chapter-desc">答完三道只有我们懂的小暗号，打开老陈藏在最后的一周年长信与语音。</p>
+        </div>
+
+        <!-- Quiz Box -->
+        <div class="quiz-box" id="quiz-box">
+          <div class="quiz-progress">
+            <span class="quiz-step active" data-step="0">01</span>
+            <span class="quiz-line"></span>
+            <span class="quiz-step" data-step="1">02</span>
+            <span class="quiz-line"></span>
+            <span class="quiz-step" data-step="2">03</span>
+          </div>
+          <p class="quiz-question" id="quiz-question"></p>
+          <div class="quiz-options" id="quiz-options"></div>
+          <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+        </div>
+
+        <!-- Unlocked Finale Content -->
+        <div class="finale-unlocked hidden" id="finale-unlocked">
+          <!-- Voice Note Player Slot -->
+          <div class="voice-card">
+            <div class="voice-card-top">
+              <span class="voice-badge">&#127897; 专属语音信</span>
+              <span class="voice-time" id="voice-time">00:00 / 00:18</span>
+            </div>
+            <h3 class="voice-title">老陈留给嫣宝的一周年语音</h3>
+            <div class="voice-player">
+              <button type="button" class="voice-play-btn" id="voice-play-btn" aria-label="播放语音">
+                <span id="voice-play-icon">&#9654;</span>
+              </button>
+              <div class="voice-wave" id="voice-wave" aria-hidden="true"></div>
+            </div>
+            <div class="voice-bar-track">
+              <div class="voice-bar-fill" id="voice-bar-fill"></div>
+            </div>
+            <p class="voice-note" id="voice-note">老陈的专属语音位已就绪 &middot; 轻触试听专属旋律，录音放入后将自动播放原声</p>
+          </div>
+
+          <!-- Ultimate 1st Anniversary Long Letter -->
+          <article class="letter-card" id="letter-card">
+            <div class="letter-seal">&#10022;</div>
+            <p class="letter-eyebrow">A LETTER FOR OUR 1ST ANNIVERSARY</p>
+            <h3 class="letter-heading">致 嫣宝 &middot; 一周年快乐</h3>
+            <div class="letter-body" id="letter-body">
+              <p>亲爱的嫣宝：</p>
+              <p>跨过 2026 年的最后一个零点，我们已经并肩走过整整 365 天了。回头翻这一年的 17 个瞬间，原来不知不觉间，我的生活里到处都是你的影子。</p>
+              <p>记得晴天游乐园里的彩色泡泡，记得云端天台的玫瑰花雨，记得戴在彼此指尖的同款对戒，还有成双成对的奔驰小熊与特斯拉小熊。哪怕隔着屏幕和距离，八月和立秋的第一杯奶茶、一句简单直接的 520 爱你哦、还有双城同步的电影票，都让每一天变得格外踏实。</p>
+              <p>谢谢你这一年里所有的温柔、可爱和偏爱，也谢谢你愿意把喜怒哀乐都交给我。以后不管换季降温，还是奔赴下一场冬日雪原，我都会一直站在你伸手就能牵到的地方。</p>
+              <p>一周年快乐，我的嫣宝。2026 只是序章，2027 和往后很多很多年，我们一起看雪，一起跨年，也一起慢慢变老。</p>
+            </div>
+            <p class="letter-sign">永远偏爱你的 老陈<br /><span>2027.01.01</span></p>
+          </article>
+
+          <!-- PART D: 365-Day Anniversary Report + 2027 Promises + Keepsake Poster -->
+          <section class="report-section" id="report-section">
+            <div class="chapter-header compact">
+              <span class="chapter-num">365 DAYS REPORT</span>
+              <h2 class="chapter-title">在一起 365 天纪念报告</h2>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-val">365</div>
+                <div class="stat-lbl">相伴天数</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-val">8,760</div>
+                <div class="stat-lbl">牵挂小时</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-val">17+</div>
+                <div class="stat-lbl">珍藏瞬间</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-val">&infin;</div>
+                <div class="stat-lbl">偏爱与未来</div>
+              </div>
+            </div>
+
+            <div class="promises-card">
+              <h3 class="promises-title">2027 年的 3 个约定</h3>
+              <ul class="promises-list">
+                <li>
+                  <span class="promise-idx">01</span>
+                  <span>一起奔赴真正的冬日雪原，穿着毛茸茸的新雪鞋看一场大雪。</span>
+                </li>
+                <li>
+                  <span class="promise-idx">02</span>
+                  <span>不管是换季的第一杯奶茶，还是每个平凡夜晚的晚安，永远不缺席。</span>
+                </li>
+                <li>
+                  <span class="promise-idx">03</span>
+                  <span>把今年的 17 个瞬间，续写成明年的 100 个、和一辈子的回忆。</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="poster-cta-wrap">
+              <button type="button" class="gold-cta" id="generate-poster-btn">
+                <span>&#10024; 生成一周年纪念海报</span>
+              </button>
+              <p class="poster-cta-sub">生成高清纪念海报，长按即可保存到手机相册</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>老陈 &hearts; 嫣宝 &middot; 2026 &rarr; 2027</p>
+        <p class="footer-sub">岁岁年年，万喜万般宜</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Daily Star Love Note Modal -->
+  <div class="modal-backdrop hidden" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div class="modal-card note-modal-card">
+      <button type="button" class="modal-close" id="note-modal-close" aria-label="关闭">&times;</button>
+      <p class="modal-date" id="note-modal-date"></p>
+      <div class="modal-star-icon">&#10022;</div>
+      <h3 class="modal-title" id="note-modal-title"></h3>
+      <p class="modal-body" id="note-modal-body"></p>
+      <p class="modal-sign">&mdash;&mdash; 老陈</p>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="modal-backdrop hidden" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="照片全屏预览">
+    <div class="lightbox-wrap">
+      <button type="button" class="modal-close lightbox-close" id="lightbox-close" aria-label="关闭">&times;</button>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="" decoding="async" />
+      </div>
+      <div class="lightbox-meta">
+        <p class="lightbox-season" id="lightbox-season"></p>
+        <h3 class="lightbox-title" id="lightbox-title"></h3>
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+      </div>
+      <div class="lightbox-nav">
+        <button type="button" class="lb-nav-btn" id="lb-prev">&lsaquo; 上一张</button>
+        <span class="lb-counter" id="lb-counter">1 / 17</span>
+        <button type="button" class="lb-nav-btn" id="lb-next">下一张 &rsaquo;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keepsake Poster Modal -->
+  <div class="modal-backdrop hidden" id="poster-modal" role="dialog" aria-modal="true" aria-label="一周年纪念海报">
+    <div class="modal-card poster-modal-card">
+      <button type="button" class="modal-close" id="poster-modal-close" aria-label="关闭">&times;</button>
+      <h3 class="poster-modal-title">专属一周年纪念海报</h3>
+      <p class="poster-modal-tip">长按下方海报，可直接保存到手机相册</p>
+      <div class="poster-img-wrap">
+        <img id="poster-img" src="" alt="老陈与嫣宝一周年纪念海报" />
+      </div>
+      <div class="poster-actions">
+        <a id="poster-download" class="gold-cta small" download="老陈与嫣宝-一周年纪念海报.png" href="#">下载高清海报</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Countdown 3-2-1 Tease Overlay -->
+  <div class="tease-overlay hidden" id="tease-overlay" aria-live="polite">
+    <div class="tease-number" id="tease-number">3</div>
+    <p class="tease-caption" id="tease-caption"></p>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- PREVIEW-ONLY START -->
+  <div class="preview-switcher" id="preview-switcher" aria-label="预览日期切换">
+    <span class="pv-tag">预览</span>
+    <button type="button" class="pv-btn" data-pv="1226">12/26</button>
+    <button type="button" class="pv-btn" data-pv="1229">12/29</button>
+    <button type="button" class="pv-btn" data-pv="1231">12/31</button>
+    <button type="button" class="pv-btn active" data-pv="0101">1/1 终极版</button>
+  </div>
+  <!-- PREVIEW-ONLY END -->
+
+  <script src="app.js?v=1" defer></script>
+</body>
+</html>
