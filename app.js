@@ -273,17 +273,96 @@
      2. STATE & TIME HANDLING (WITH PREVIEW-ONLY OVERRIDE)
      ======================================================================== */
 
+  var VOUCHERS = [
+    {
+      id: "snow",
+      icon: "❄️",
+      title: "冬日雪原之旅券",
+      desc: "一起去看一场真正的大雪，穿新雪鞋踩出两串脚印",
+      code: "YB-2027-01"
+    },
+    {
+      id: "milktea",
+      icon: "🧋",
+      title: "全年换季奶茶券",
+      desc: "每一个换季、立秋和想喝甜的瞬间，第一时间送达",
+      code: "YB-2027-02"
+    },
+    {
+      id: "movie",
+      icon: "🎬",
+      title: "双城同步电影券",
+      desc: "不管隔多远，零点场和想看的电影我都陪你一起看",
+      code: "YB-2027-03"
+    },
+    {
+      id: "hug",
+      icon: "🤍",
+      title: "无条件偏爱拥抱券",
+      desc: "随时生效，无限次使用，永远站在你这边",
+      code: "YB-2027-04"
+    }
+  ];
+
   var state = {
     mode: "countdown", // "countdown" | "anniversary"
     activeTheme: "countdown",
     tunnelBuilt: false,
     curtainOpened: false,
+    openingInProgress: false,
+    warpBoost: 0,
     quizIndex: 0,
     quizUnlocked: false,
     lightboxIndex: 0,
+    moviePlaying: false,
+    movieTimer: null,
+    seenMemories: {},
+    collectorUnlocked: false,
+    claimedVouchers: {},
     musicPlaying: false,
     voicePlaying: false
   };
+
+  function loadPersistedState() {
+    try {
+      var rawSeen = window.localStorage.getItem("yb365_seen_memories");
+      if (rawSeen) {
+        var arr = JSON.parse(rawSeen);
+        if (Array.isArray(arr)) {
+          for (var i = 0; i < arr.length; i++) {
+            state.seenMemories[arr[i]] = true;
+          }
+        }
+      }
+      state.collectorUnlocked = window.localStorage.getItem("yb365_collector_unlocked") === "1";
+      var rawV = window.localStorage.getItem("yb365_vouchers");
+      if (rawV) {
+        var vObj = JSON.parse(rawV);
+        if (vObj && typeof vObj === "object") state.claimedVouchers = vObj;
+      }
+    } catch (e) {}
+  }
+
+  function saveSeenMemories() {
+    try {
+      var list = [];
+      for (var k in state.seenMemories) {
+        if (Object.prototype.hasOwnProperty.call(state.seenMemories, k) && state.seenMemories[k]) {
+          list.push(Number(k));
+        }
+      }
+      window.localStorage.setItem("yb365_seen_memories", JSON.stringify(list));
+      if (state.collectorUnlocked) {
+        window.localStorage.setItem("yb365_collector_unlocked", "1");
+      }
+    } catch (e) {}
+  }
+
+  function saveVouchers() {
+    try {
+      window.localStorage.setItem("yb365_vouchers", JSON.stringify(state.claimedVouchers));
+    } catch (e) {}
+  }
 
   /* PREVIEW-ONLY START */
   var PREVIEW_TIMES = {
@@ -787,7 +866,8 @@
       for (var m = 0; m < season.memories.length; m++) {
         (function (mem, memIndex) {
           var card = document.createElement("article");
-          card.className = "memory-card";
+          card.className = "memory-card" + (state.seenMemories[memIndex] ? " is-seen" : "");
+          card.setAttribute("data-mem-index", String(memIndex));
 
           var stage = document.createElement("div");
           stage.className = "memory-stage";
@@ -836,6 +916,8 @@
     initSeasonObserver();
     renderQuiz();
     initVoiceWave();
+    renderVouchers();
+    updateCollectorUI();
   }
 
   function initSeasonObserver() {
@@ -874,7 +956,13 @@
         var k = this.getAttribute("data-season");
         var target = document.getElementById("chapter-" + k);
         if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          var rect = target.getBoundingClientRect();
+          var targetY = Math.max(0, window.pageYOffset + rect.top - 132);
+          try {
+            window.scrollTo({ top: targetY, behavior: "smooth" });
+          } catch (e) {
+            window.scrollTo(0, targetY);
+          }
           setActiveSeason(k);
         }
       });
@@ -885,23 +973,145 @@
      8. FULLSCREEN PHOTO LIGHTBOX
      ======================================================================== */
 
-  function openLightbox(idx) {
+  function getSeenCount() {
+    var count = 0;
+    for (var i = 0; i < ALL_MEMORIES.length; i++) {
+      if (state.seenMemories[i]) count++;
+    }
+    return count;
+  }
+
+  function updateCollectorUI() {
+    var count = getSeenCount();
+    var textEl = document.getElementById("collector-text");
+    var badgeEl = document.getElementById("collector-badge");
+    if (!textEl || !badgeEl) return;
+    if (count >= ALL_MEMORIES.length) {
+      textEl.textContent = "✨ 已集齐 17 / 17 · 点击重温隐藏彩蛋";
+      badgeEl.classList.add("complete");
+    } else {
+      textEl.textContent = "已点亮 " + count + " / " + ALL_MEMORIES.length + " 个回忆瞬间";
+      badgeEl.classList.remove("complete");
+    }
+  }
+
+  function openCollectorModal() {
+    document.getElementById("collector-modal").classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeCollectorModal() {
+    document.getElementById("collector-modal").classList.add("hidden");
+    if (document.getElementById("lightbox-modal").classList.contains("hidden")) {
+      document.body.classList.remove("modal-open");
+    }
+  }
+
+  function markMemorySeen(idx) {
+    if (!state.seenMemories[idx]) {
+      state.seenMemories[idx] = true;
+      var card = document.querySelector('.memory-card[data-mem-index="' + idx + '"]');
+      if (card) card.classList.add("is-seen");
+      var totalSeen = getSeenCount();
+      if (totalSeen >= ALL_MEMORIES.length && !state.collectorUnlocked) {
+        state.collectorUnlocked = true;
+        saveSeenMemories();
+        updateCollectorUI();
+        stopMovieMode();
+        launchFireworkSalvo(6);
+        playChime(659.25, 0.7, 0.08);
+        setTimeout(function () {
+          closeLightbox();
+          openCollectorModal();
+        }, 420);
+        return;
+      }
+      saveSeenMemories();
+      updateCollectorUI();
+    }
+  }
+
+  function restartMovieProgressBar() {
+    var fill = document.getElementById("lb-progress-fill");
+    if (!fill) return;
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    void fill.offsetWidth;
+    fill.style.transition = "width 4.2s linear";
+    fill.style.width = "100%";
+  }
+
+  function startMovieMode(fromStart) {
+    state.moviePlaying = true;
+    var modal = document.getElementById("lightbox-modal");
+    var track = document.getElementById("lb-progress-track");
+    var btn = document.getElementById("lb-movie-toggle");
+    modal.classList.add("is-movie");
+    track.classList.remove("hidden");
+    btn.classList.add("playing");
+    btn.innerHTML = "&#10074;&#10074; 暂停电影";
+    if (fromStart) {
+      openLightbox(0, true);
+    } else {
+      scheduleNextMovieSlide();
+    }
+  }
+
+  function stopMovieMode() {
+    state.moviePlaying = false;
+    if (state.movieTimer) {
+      clearTimeout(state.movieTimer);
+      state.movieTimer = null;
+    }
+    var modal = document.getElementById("lightbox-modal");
+    var track = document.getElementById("lb-progress-track");
+    var btn = document.getElementById("lb-movie-toggle");
+    if (modal) modal.classList.remove("is-movie");
+    if (track) track.classList.add("hidden");
+    if (btn) {
+      btn.classList.remove("playing");
+      btn.innerHTML = "&#9654; 时光电影";
+    }
+  }
+
+  function scheduleNextMovieSlide() {
+    if (state.movieTimer) clearTimeout(state.movieTimer);
+    if (!state.moviePlaying) return;
+    restartMovieProgressBar();
+    state.movieTimer = setTimeout(function () {
+      if (!state.moviePlaying) return;
+      openLightbox(state.lightboxIndex + 1, true);
+    }, 4200);
+  }
+
+  function openLightbox(idx, keepMovie) {
+    if (!keepMovie && state.moviePlaying) {
+      stopMovieMode();
+    }
     state.lightboxIndex = (idx + ALL_MEMORIES.length) % ALL_MEMORIES.length;
     var mem = ALL_MEMORIES[state.lightboxIndex];
     var img = document.getElementById("lightbox-img");
     var baseSrc = "assets/" + mem.file;
+    img.style.animation = "none";
     img.src = baseSrc;
     img.alt = mem.alt;
     attachRetry(img, baseSrc);
+    void img.offsetWidth;
+    img.style.animation = "";
     document.getElementById("lightbox-season").textContent = mem.seasonTitle;
     document.getElementById("lightbox-title").textContent = mem.title;
     document.getElementById("lightbox-caption").textContent = mem.caption;
     document.getElementById("lb-counter").textContent = (state.lightboxIndex + 1) + " / " + ALL_MEMORIES.length;
     document.getElementById("lightbox-modal").classList.remove("hidden");
     document.body.classList.add("modal-open");
+    markMemorySeen(state.lightboxIndex);
+    if (state.moviePlaying) {
+      scheduleNextMovieSlide();
+    }
   }
 
   function closeLightbox() {
+    stopMovieMode();
     document.getElementById("lightbox-modal").classList.add("hidden");
     document.body.classList.remove("modal-open");
   }
@@ -1093,7 +1303,343 @@
      10. PART D: HIGH-RES 1080x1920 KEEPSAKE POSTER GENERATOR
      ======================================================================== */
 
-  function generateKeepsakePoster() {
+  /* ========================================================================
+     9B. 4 FLIPPABLE 2027 TIME VOUCHERS
+     ======================================================================== */
+
+  function renderVouchers() {
+    var grid = document.getElementById("vouchers-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    for (var i = 0; i < VOUCHERS.length; i++) {
+      (function (v) {
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "voucher-card" + (state.claimedVouchers[v.id] ? " flipped" : "");
+        card.setAttribute("data-voucher", v.id);
+        card.setAttribute("aria-pressed", state.claimedVouchers[v.id] ? "true" : "false");
+
+        card.innerHTML =
+          '<div class="voucher-inner">' +
+            '<div class="voucher-face voucher-front">' +
+              '<div>' +
+                '<div class="voucher-icon">' + v.icon + "</div>" +
+                '<h4 class="voucher-title">' + v.title + "</h4>" +
+                '<p class="voucher-desc">' + v.desc + "</p>" +
+              "</div>" +
+              '<span class="voucher-tap-hint">&#10022; 轻触翻转盖章</span>' +
+            "</div>" +
+            '<div class="voucher-face voucher-back">' +
+              '<span class="voucher-stamp">已收藏 &middot; 2027 生效</span>' +
+              '<p class="voucher-back-title">' + v.icon + " " + v.title + "</p>" +
+              '<span class="voucher-code">' + v.code + "</span>" +
+              '<span class="voucher-sign">老陈亲签 &middot; 随时兑现</span>' +
+            "</div>" +
+          "</div>";
+
+        card.addEventListener("click", function () {
+          var willFlip = !card.classList.contains("flipped");
+          card.classList.toggle("flipped", willFlip);
+          card.setAttribute("aria-pressed", willFlip ? "true" : "false");
+          state.claimedVouchers[v.id] = willFlip;
+          saveVouchers();
+          if (willFlip) {
+            var rect = card.getBoundingClientRect();
+            launchFirework(rect.left + rect.width * 0.5, rect.top + rect.height * 0.4, 32);
+            playChime(587.33, 0.5, 0.06);
+            showToast("已收藏「" + v.title + "」· 2027 生效 ✨");
+          }
+        });
+
+        grid.appendChild(card);
+      })(VOUCHERS[i]);
+    }
+  }
+
+  /* ========================================================================
+     9C. FULL-SCREEN PARTICLE MORPH & INTERACTIVE FIREWORKS SHOW
+     ======================================================================== */
+
+  var MORPH_PHRASES = ["365", "2027", "老陈 ♥ 嫣宝", "一周年快乐"];
+  var morphState = {
+    active: false,
+    rafId: null,
+    timer: null,
+    phraseIdx: 0,
+    w: 390,
+    h: 844,
+    particles: [],
+    sparks: [],
+    dragging: false,
+    lastDragTs: 0
+  };
+
+  function samplePhraseTargets(text, w, h) {
+    var off = document.createElement("canvas");
+    off.width = Math.max(300, Math.floor(w));
+    off.height = Math.max(240, Math.floor(h));
+    var og = off.getContext("2d");
+    og.clearRect(0, 0, off.width, off.height);
+    og.fillStyle = "#ffffff";
+    og.textAlign = "center";
+    og.textBaseline = "middle";
+
+    var fontSize = text.length <= 4 ? Math.min(118, Math.floor(w * 0.28)) : Math.min(54, Math.floor(w * 0.132));
+    og.font = "700 " + fontSize + "px 'Songti SC', 'STSong', 'PingFang SC', Georgia, serif";
+    og.fillText(text, off.width * 0.5, off.height * 0.45);
+
+    var imgData = og.getImageData(0, 0, off.width, off.height).data;
+    var step = text.length <= 4 ? 5 : 4;
+    var pts = [];
+    for (var y = 0; y < off.height; y += step) {
+      for (var x = 0; x < off.width; x += step) {
+        if (imgData[(y * off.width + x) * 4 + 3] > 110) {
+          pts.push({ x: x, y: y });
+        }
+      }
+    }
+    return pts;
+  }
+
+  function setMorphPhrase(idx) {
+    morphState.phraseIdx = (idx + MORPH_PHRASES.length) % MORPH_PHRASES.length;
+    var pills = document.querySelectorAll(".morph-pill");
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].classList.toggle("active", i === morphState.phraseIdx);
+    }
+    var pts = samplePhraseTargets(MORPH_PHRASES[morphState.phraseIdx], morphState.w, morphState.h);
+    var count = 560;
+    if (morphState.particles.length === 0) {
+      for (var p = 0; p < count; p++) {
+        morphState.particles.push({
+          x: Math.random() * morphState.w,
+          y: Math.random() * morphState.h,
+          vx: 0,
+          vy: 0,
+          tx: morphState.w * 0.5,
+          ty: morphState.h * 0.45,
+          r: 1.3 + Math.random() * 1.9,
+          hue: p % 3 === 0 ? "rgba(255, 224, 152," : p % 3 === 1 ? "rgba(255, 198, 206," : "rgba(255, 248, 225,",
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+    for (var k = 0; k < morphState.particles.length; k++) {
+      var pt = pts.length > 0 ? pts[(k * 7) % pts.length] : { x: morphState.w * 0.5, y: morphState.h * 0.45 };
+      morphState.particles[k].tx = pt.x + (Math.random() - 0.5) * 2.2;
+      morphState.particles[k].ty = pt.y + (Math.random() - 0.5) * 2.2;
+    }
+    spawnMorphBurst(morphState.w * 0.5, morphState.h * 0.45, 36);
+  }
+
+  function spawnMorphBurst(x, y, count) {
+    var colors = ["#f6d88b", "#ffd2dc", "#fff6d6", "#ffbe7b"];
+    for (var i = 0; i < count; i++) {
+      var ang = Math.random() * Math.PI * 2;
+      var spd = 1.2 + Math.random() * 4.4;
+      morphState.sparks.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1,
+        decay: 0.016 + Math.random() * 0.018,
+        r: 1.5 + Math.random() * 2.1,
+        color: colors[i % colors.length]
+      });
+    }
+  }
+
+  function drawMorphFrame() {
+    if (!morphState.active) return;
+    var mc = document.getElementById("morph-canvas");
+    var mg = mc.getContext("2d");
+    mg.fillStyle = "rgba(9, 7, 22, 0.24)";
+    mg.fillRect(0, 0, morphState.w, morphState.h);
+
+    var now = Date.now() * 0.004;
+    for (var i = 0; i < morphState.particles.length; i++) {
+      var p = morphState.particles[i];
+      p.vx = (p.vx + (p.tx - p.x) * 0.068) * 0.78;
+      p.vy = (p.vy + (p.ty - p.y) * 0.068) * 0.78;
+      p.x += p.vx;
+      p.y += p.vy;
+      var alpha = 0.62 + 0.36 * Math.sin(now + p.phase);
+      mg.fillStyle = p.hue + alpha.toFixed(2) + ")";
+      mg.beginPath();
+      mg.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      mg.fill();
+    }
+
+    for (var j = morphState.sparks.length - 1; j >= 0; j--) {
+      var sp = morphState.sparks[j];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vy += 0.045;
+      sp.vx *= 0.985;
+      sp.life -= sp.decay;
+      if (sp.life <= 0) {
+        morphState.sparks.splice(j, 1);
+        continue;
+      }
+      mg.globalAlpha = sp.life;
+      mg.fillStyle = sp.color;
+      mg.beginPath();
+      mg.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      mg.fill();
+      mg.globalAlpha = 1;
+    }
+
+    morphState.rafId = window.requestAnimationFrame(drawMorphFrame);
+  }
+
+  function openMorphShow() {
+    var overlay = document.getElementById("morph-overlay");
+    var mc = document.getElementById("morph-canvas");
+    overlay.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+
+    var mdpr = Math.min(window.devicePixelRatio || 1, 2);
+    morphState.w = window.innerWidth;
+    morphState.h = window.innerHeight;
+    mc.width = Math.floor(morphState.w * mdpr);
+    mc.height = Math.floor(morphState.h * mdpr);
+    var mg = mc.getContext("2d");
+    mg.setTransform(mdpr, 0, 0, mdpr, 0, 0);
+    mg.fillStyle = "#090716";
+    mg.fillRect(0, 0, morphState.w, morphState.h);
+
+    morphState.active = true;
+    morphState.particles = [];
+    morphState.sparks = [];
+    setMorphPhrase(0);
+
+    if (morphState.timer) clearInterval(morphState.timer);
+    morphState.timer = setInterval(function () {
+      if (morphState.active) setMorphPhrase(morphState.phraseIdx + 1);
+    }, 3400);
+
+    morphState.rafId = window.requestAnimationFrame(drawMorphFrame);
+  }
+
+  function closeMorphShow() {
+    morphState.active = false;
+    if (morphState.rafId) {
+      window.cancelAnimationFrame(morphState.rafId);
+      morphState.rafId = null;
+    }
+    if (morphState.timer) {
+      clearInterval(morphState.timer);
+      morphState.timer = null;
+    }
+    document.getElementById("morph-overlay").classList.add("hidden");
+    document.body.classList.remove("modal-open");
+  }
+
+  /* ========================================================================
+     10. KEEPSAKE POSTER GENERATOR (1080x1920 WITH REAL POLAROID PHOTO COLLAGE)
+     ======================================================================== */
+
+  function drawCoverImage(g, img, dx, dy, dw, dh) {
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+    var targetRatio = dw / dh;
+    var imgRatio = iw / ih;
+    var sx = 0, sy = 0, sw = iw, sh = ih;
+    if (imgRatio > targetRatio) {
+      sw = ih * targetRatio;
+      sx = (iw - sw) * 0.5;
+    } else {
+      sh = iw / targetRatio;
+      sy = (ih - sh) * 0.5;
+    }
+    g.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  }
+
+  function drawPolaroidFrame(g, img, cx, cy, w, h, angleDeg, caption) {
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(angleDeg * Math.PI / 180);
+
+    // Soft editorial drop shadow
+    g.shadowColor = "rgba(0, 0, 0, 0.55)";
+    g.shadowBlur = 28;
+    g.shadowOffsetX = 0;
+    g.shadowOffsetY = 14;
+
+    // Ivory Polaroid card body
+    var padX = 16;
+    var padTop = 16;
+    var padBot = 52;
+    var totalW = w + padX * 2;
+    var totalH = h + padTop + padBot;
+    g.fillStyle = "#fbf7ee";
+    g.fillRect(-totalW * 0.5, -totalH * 0.5, totalW, totalH);
+
+    // Clear shadow for inner details
+    g.shadowColor = "transparent";
+    g.shadowBlur = 0;
+    g.shadowOffsetY = 0;
+
+    // Subtle warm frame border
+    g.strokeStyle = "rgba(218, 184, 114, 0.55)";
+    g.lineWidth = 1.5;
+    g.strokeRect(-totalW * 0.5 + 3, -totalH * 0.5 + 3, totalW - 6, totalH - 6);
+
+    // Photo window with exact object-fit: cover crop
+    var imgX = -w * 0.5;
+    var imgY = -totalH * 0.5 + padTop;
+    if (img && img.complete && img.naturalWidth > 0) {
+      drawCoverImage(g, img, imgX, imgY, w, h);
+    } else {
+      g.fillStyle = "#241332";
+      g.fillRect(imgX, imgY, w, h);
+    }
+
+    // Gold corner accents
+    g.strokeStyle = "#d9a94e";
+    g.lineWidth = 2.5;
+    var cLen = 14;
+    var lx = -totalW * 0.5 - 2;
+    var rx = totalW * 0.5 + 2;
+    var ty = -totalH * 0.5 - 2;
+    var by = totalH * 0.5 + 2;
+    g.beginPath();
+    g.moveTo(lx, ty + cLen); g.lineTo(lx, ty); g.lineTo(lx + cLen, ty);
+    g.moveTo(rx - cLen, ty); g.lineTo(rx, ty); g.lineTo(rx, ty + cLen);
+    g.moveTo(lx, by - cLen); g.lineTo(lx, by); g.lineTo(lx + cLen, by);
+    g.moveTo(rx - cLen, by); g.lineTo(rx, by); g.lineTo(rx, by - cLen);
+    g.stroke();
+
+    // Polaroid handwritten-style caption
+    g.fillStyle = "#4d3828";
+    g.font = "500 22px 'Songti SC', 'STSong', Georgia, serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(caption, 0, totalH * 0.5 - padBot * 0.5);
+
+    g.restore();
+  }
+
+  function loadPosterPhotos(srcs, done) {
+    var imgs = new Array(srcs.length);
+    var remaining = srcs.length;
+    function finishOne() {
+      remaining--;
+      if (remaining <= 0) done(imgs);
+    }
+    for (var i = 0; i < srcs.length; i++) {
+      (function (idx) {
+        var im = new Image();
+        im.onload = function () { imgs[idx] = im; finishOne(); };
+        im.onerror = function () { imgs[idx] = null; finishOne(); };
+        im.src = srcs[idx];
+      })(i);
+    }
+  }
+
+  function renderPosterCanvas(imgs) {
     var c = document.createElement("canvas");
     c.width = 1080;
     c.height = 1920;
@@ -1102,80 +1648,79 @@
     // Deep velvet midnight-burgundy gradient
     var bg = g.createLinearGradient(0, 0, 0, 1920);
     bg.addColorStop(0, "#120c24");
-    bg.addColorStop(0.42, "#2c1129");
-    bg.addColorStop(0.78, "#1b0d24");
+    bg.addColorStop(0.38, "#2c1129");
+    bg.addColorStop(0.76, "#1b0d24");
     bg.addColorStop(1, "#0b0816");
     g.fillStyle = bg;
     g.fillRect(0, 0, 1080, 1920);
 
-    // Warm champagne glow
-    var rad = g.createRadialGradient(540, 520, 40, 540, 520, 560);
-    rad.addColorStop(0, "rgba(246, 216, 139, 0.22)");
+    // Warm champagne glow behind collage
+    var rad = g.createRadialGradient(540, 620, 40, 540, 620, 560);
+    rad.addColorStop(0, "rgba(246, 216, 139, 0.24)");
     rad.addColorStop(1, "rgba(246, 216, 139, 0)");
     g.fillStyle = rad;
     g.fillRect(0, 0, 1080, 1920);
 
     // Scatter delicate stars
-    for (var i = 0; i < 110; i++) {
+    for (var i = 0; i < 120; i++) {
       var sx = (i * 97 + 43) % 1040 + 20;
       var sy = (i * 173 + 61) % 1840 + 40;
       var sr = (i % 3 === 0) ? 2.4 : 1.3;
-      g.fillStyle = i % 4 === 0 ? "rgba(246, 216, 139, 0.72)" : "rgba(255, 248, 232, 0.45)";
+      g.fillStyle = i % 4 === 0 ? "rgba(246, 216, 139, 0.74)" : "rgba(255, 248, 232, 0.45)";
       g.beginPath();
       g.arc(sx, sy, sr, 0, Math.PI * 2);
       g.fill();
     }
 
     // Double editorial gold border
-    g.strokeStyle = "rgba(246, 216, 139, 0.52)";
+    g.strokeStyle = "rgba(246, 216, 139, 0.54)";
     g.lineWidth = 2.5;
-    g.strokeRect(56, 56, 968, 1808);
+    g.strokeRect(52, 52, 976, 1816);
     g.strokeStyle = "rgba(246, 216, 139, 0.22)";
     g.lineWidth = 1.2;
-    g.strokeRect(74, 74, 932, 1772);
+    g.strokeRect(70, 70, 940, 1780);
 
     // Starry Crown Emblem
     g.save();
-    g.translate(540, 220);
+    g.translate(540, 165);
     g.strokeStyle = "rgba(246, 216, 139, 0.55)";
     g.lineWidth = 2;
     g.beginPath();
-    g.arc(0, 0, 62, 0, Math.PI * 2);
+    g.arc(0, 0, 48, 0, Math.PI * 2);
     g.stroke();
     g.fillStyle = "#f6d88b";
-    g.font = "54px Georgia, serif";
+    g.font = "44px Georgia, serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText("✦", 0, 4);
+    g.fillText("✦", 0, 3);
     g.restore();
 
     // Header typography
     g.textAlign = "center";
-    g.fillStyle = "rgba(246, 216, 139, 0.85)";
-    g.font = "500 28px -apple-system, 'PingFang SC', sans-serif";
-    g.fillText("2026  →  2027  ·  365 DAYS", 540, 345);
+    g.fillStyle = "rgba(246, 216, 139, 0.86)";
+    g.font = "500 26px -apple-system, 'PingFang SC', sans-serif";
+    g.fillText("2026  →  2027  ·  365 DAYS", 540, 260);
 
     g.fillStyle = "#fff7e5";
-    g.font = "600 76px 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif";
-    g.fillText("老陈 ♥ 嫣宝", 540, 455);
+    g.font = "600 72px 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif";
+    g.fillText("老陈 ♥ 嫣宝", 540, 355);
 
     g.fillStyle = "#f6d88b";
-    g.font = "600 46px 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif";
-    g.fillText("一周年快乐", 540, 535);
+    g.font = "600 40px 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif";
+    g.fillText("一周年快乐", 540, 425);
 
-    // Gold divider
-    g.strokeStyle = "rgba(246, 216, 139, 0.45)";
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(320, 595);
-    g.lineTo(760, 595);
-    g.stroke();
+    // 3 Real Keepsake Photos in Tilted Ivory Polaroid Collage
+    // Left: photo-6 (粉月红枫水镜), Right: photo-3 (雪原心形冰拱), Center Hero: photo-1 (万盏天灯之下)
+    drawPolaroidFrame(g, imgs[0], 266, 685, 256, 240, -7, "粉月红枫");
+    drawPolaroidFrame(g, imgs[2], 814, 685, 256, 240, 7, "雪原心拱");
+    drawPolaroidFrame(g, imgs[1], 540, 662, 294, 272, 0, "万盏天灯之下");
 
     // Stats Box
     g.fillStyle = "rgba(255, 255, 255, 0.05)";
-    g.fillRect(130, 650, 820, 210);
-    g.strokeStyle = "rgba(246, 216, 139, 0.32)";
-    g.strokeRect(130, 650, 820, 210);
+    g.fillRect(118, 920, 844, 178);
+    g.strokeStyle = "rgba(246, 216, 139, 0.34)";
+    g.lineWidth = 1.5;
+    g.strokeRect(118, 920, 844, 178);
 
     var stats = [
       { v: "365 天", l: "并肩相伴" },
@@ -1183,19 +1728,19 @@
       { v: "17+ 瞬间", l: "四季珍藏" }
     ];
     for (var st = 0; st < stats.length; st++) {
-      var bx = 266 + st * 274;
+      var bx = 258 + st * 282;
       g.fillStyle = "#f6d88b";
-      g.font = "600 44px 'Songti SC', Georgia, serif";
-      g.fillText(stats[st].v, bx, 745);
+      g.font = "600 42px 'Songti SC', Georgia, serif";
+      g.fillText(stats[st].v, bx, 1002);
       g.fillStyle = "rgba(248, 243, 234, 0.78)";
-      g.font = "400 26px -apple-system, 'PingFang SC', sans-serif";
-      g.fillText(stats[st].l, bx, 805);
+      g.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
+      g.fillText(stats[st].l, bx, 1054);
     }
 
     // 2027 Promises Section
     g.fillStyle = "#fff6e0";
-    g.font = "600 40px 'Songti SC', 'STSong', Georgia, serif";
-    g.fillText("2027 年的 3 个约定", 540, 985);
+    g.font = "600 38px 'Songti SC', 'STSong', Georgia, serif";
+    g.fillText("2027 年的 3 个约定", 540, 1185);
 
     var promises = [
       "01 · 一起去真正的冬日雪原，穿新雪鞋看一场大雪",
@@ -1204,30 +1749,30 @@
     ];
     g.textAlign = "left";
     for (var pr = 0; pr < promises.length; pr++) {
-      var py = 1090 + pr * 120;
+      var py = 1280 + pr * 104;
       g.fillStyle = "rgba(246, 216, 139, 0.08)";
-      g.fillRect(130, py - 56, 820, 86);
+      g.fillRect(118, py - 50, 844, 78);
       g.strokeStyle = "rgba(246, 216, 139, 0.28)";
-      g.strokeRect(130, py - 56, 820, 86);
+      g.strokeRect(118, py - 50, 844, 78);
       g.fillStyle = "#f8f3ea";
-      g.font = "400 30px 'Songti SC', 'PingFang SC', serif";
-      g.fillText(promises[pr], 164, py - 2);
+      g.font = "400 29px 'Songti SC', 'PingFang SC', serif";
+      g.fillText(promises[pr], 152, py - 2);
     }
 
     // Closing Quote
     g.textAlign = "center";
-    g.fillStyle = "rgba(248, 243, 234, 0.86)";
-    g.font = "400 34px 'Songti SC', 'STSong', Georgia, serif";
-    g.fillText("“ 这个冬天，想和你一起看雪，也想和你一起变老。”", 540, 1550);
+    g.fillStyle = "rgba(248, 243, 234, 0.88)";
+    g.font = "400 32px 'Songti SC', 'STSong', Georgia, serif";
+    g.fillText("“ 这个冬天，想和你一起看雪，也想和你一起变老。”", 540, 1630);
 
     // Footer Date
     g.fillStyle = "#f6d88b";
     g.font = "600 34px Georgia, serif";
-    g.fillText("2027 . 01 . 01", 540, 1690);
+    g.fillText("2027 . 01 . 01", 540, 1730);
 
     g.fillStyle = "rgba(246, 216, 139, 0.72)";
     g.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
-    g.fillText("老陈 & 嫣宝 · 365 天时光宇宙", 540, 1755);
+    g.fillText("老陈 & 嫣宝 · 365 天时光宇宙", 540, 1790);
 
     var dataUrl = c.toDataURL("image/png");
     var posterImg = document.getElementById("poster-img");
@@ -1237,6 +1782,16 @@
 
     document.getElementById("poster-modal").classList.remove("hidden");
     document.body.classList.add("modal-open");
+  }
+
+  function generateKeepsakePoster() {
+    showToast("正在合成拍立得纪念海报...");
+    loadPosterPhotos(
+      ["assets/photo-6.jpg", "assets/photo-1.jpg", "assets/photo-3.jpg"],
+      function (imgs) {
+        renderPosterCanvas(imgs);
+      }
+    );
   }
 
   function closePosterModal() {
@@ -1278,18 +1833,54 @@
   }
 
   function openCurtain() {
-    state.curtainOpened = true;
-    launchFireworkSalvo(5);
+    if (state.openingInProgress || state.curtainOpened) return;
+    state.openingInProgress = true;
     if (!state.musicPlaying) startMusic();
+
     var curtain = document.getElementById("opening-curtain");
+    var inner = document.getElementById("curtain-inner");
+    var warpStage = document.getElementById("warp-stage");
+    var warpNum = document.getElementById("warp-num");
+    var warpSub = document.getElementById("warp-sub");
     var shell = document.getElementById("tunnel-shell");
-    curtain.classList.add("fade-out");
-    shell.classList.remove("hidden");
-    state.activeTheme = "spring";
+
+    inner.classList.add("warping");
+    warpStage.classList.remove("hidden");
+    state.warpBoost = 1;
+
+    var steps = [
+      { n: "3", sub: "正在启动 365 天星轨", year: false, delay: 0, burst: 2 },
+      { n: "2", sub: "穿过四季与星河", year: false, delay: 420, burst: 2 },
+      { n: "1", sub: "点亮我们的一周年", year: false, delay: 840, burst: 3 },
+      { n: "2027", sub: "老陈 ♥ 嫣宝 · 一周年快乐", year: true, delay: 1260, burst: 5 }
+    ];
+
+    for (var i = 0; i < steps.length; i++) {
+      (function (st) {
+        setTimeout(function () {
+          warpNum.textContent = st.n;
+          warpNum.classList.toggle("is-year", st.year);
+          warpSub.textContent = st.sub;
+          launchFireworkSalvo(st.burst);
+          playChime(st.year ? 783.99 : 523.25, 0.55, 0.06);
+        }, st.delay);
+      })(steps[i]);
+    }
+
     setTimeout(function () {
-      curtain.classList.add("hidden");
-      window.scrollTo(0, 0);
-    }, 680);
+      state.curtainOpened = true;
+      state.openingInProgress = false;
+      state.warpBoost = 0;
+      curtain.classList.add("fade-out");
+      shell.classList.remove("hidden");
+      state.activeTheme = "spring";
+      setTimeout(function () {
+        curtain.classList.add("hidden");
+        inner.classList.remove("warping");
+        warpStage.classList.add("hidden");
+        window.scrollTo(0, 0);
+      }, 650);
+    }, 1920);
   }
 
   function bindEvents() {
@@ -1331,6 +1922,53 @@
       openLightbox(state.lightboxIndex + 1);
     });
 
+    document.getElementById("open-morph-btn").addEventListener("click", openMorphShow);
+    document.getElementById("morph-close").addEventListener("click", closeMorphShow);
+    var morphPills = document.querySelectorAll(".morph-pill");
+    for (var mp = 0; mp < morphPills.length; mp++) {
+      morphPills[mp].addEventListener("click", function () {
+        var idx = Number(this.getAttribute("data-phrase") || "0");
+        setMorphPhrase(idx);
+      });
+    }
+    var morphCanvas = document.getElementById("morph-canvas");
+    function handleMorphPointer(clientX, clientY, isDrag) {
+      var now = Date.now();
+      if (isDrag && now - morphState.lastDragTs < 55) return;
+      morphState.lastDragTs = now;
+      spawnMorphBurst(clientX, clientY, isDrag ? 10 : 34);
+    }
+    morphCanvas.addEventListener("pointerdown", function (e) {
+      morphState.dragging = true;
+      handleMorphPointer(e.clientX, e.clientY, false);
+    });
+    morphCanvas.addEventListener("pointermove", function (e) {
+      if (morphState.dragging) handleMorphPointer(e.clientX, e.clientY, true);
+    });
+    window.addEventListener("pointerup", function () {
+      morphState.dragging = false;
+    });
+
+    document.getElementById("open-movie-btn").addEventListener("click", function () {
+      startMovieMode(true);
+    });
+    document.getElementById("lb-movie-toggle").addEventListener("click", function () {
+      if (state.moviePlaying) stopMovieMode();
+      else startMovieMode(false);
+    });
+
+    document.getElementById("collector-badge").addEventListener("click", function () {
+      if (getSeenCount() >= ALL_MEMORIES.length) {
+        openCollectorModal();
+      } else {
+        showToast("点开全部 17 张回忆照片，即可点亮隐藏彩蛋 ✨");
+      }
+    });
+    document.getElementById("collector-modal-close").addEventListener("click", closeCollectorModal);
+    document.getElementById("collector-modal").addEventListener("click", function (e) {
+      if (e.target === this) closeCollectorModal();
+    });
+
     document.getElementById("voice-play-btn").addEventListener("click", toggleVoicePlayer);
     document.getElementById("generate-poster-btn").addEventListener("click", generateKeepsakePoster);
     document.getElementById("poster-modal-close").addEventListener("click", closePosterModal);
@@ -1350,6 +1988,12 @@
         }
         if (previewKey === "0101") {
           state.curtainOpened = false;
+          state.openingInProgress = false;
+          state.warpBoost = 0;
+          var ci = document.getElementById("curtain-inner");
+          var ws = document.getElementById("warp-stage");
+          if (ci) ci.classList.remove("warping");
+          if (ws) ws.classList.add("hidden");
         }
         window.scrollTo(0, 0);
         syncMode();
@@ -1359,6 +2003,7 @@
   }
 
   function boot() {
+    loadPersistedState();
     resizeCanvas();
     initParticles();
     bindEvents();
