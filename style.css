@@ -2017,6 +2017,583 @@ button {
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 40px rgba(246, 216, 139, 0.16);
 }
 
+
+/* ==========================================================================
+   V3 SIGNATURE FEATURES: LYRIC SUBTITLES, HEARTBEAT SYNC, BOARDING PASS, WISH CAPSULE
+   ========================================================================== */
+
+.heartbeat-card,
+.boarding-section,
+.wish-card {
+  scroll-margin-top: 132px;
+}
+
+.subtle-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 216, 139, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(246, 216, 139, 0.82);
+}
+
+.subtle-link-btn:active {
+  transform: scale(0.96);
+}
+
+/* Feature 4: Synced 3-Line Lyric-Style Voice Subtitles */
+.voice-lyrics-viewport {
+  position: relative;
+  height: 84px;
+  margin: 14px 0 8px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(10, 7, 22, 0.45);
+  border: 1px solid rgba(246, 216, 139, 0.16);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+}
+
+.voice-lyrics-track {
+  padding: 28px 12px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.voice-lyric-line {
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: rgba(248, 243, 234, 0.36);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.35s ease, transform 0.35s ease, text-shadow 0.35s ease;
+}
+
+.voice-lyric-line.active {
+  color: #fde8b2;
+  font-size: 13.5px;
+  font-weight: 600;
+  transform: scale(1.03);
+  text-shadow: 0 0 14px rgba(246, 216, 139, 0.45);
+}
+
+/* Feature 2: 3-Second Long-Press Twin-City Heartbeat Sync */
+.heartbeat-card {
+  margin: 26px 0;
+  padding: 24px 18px 22px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(38, 18, 46, 0.88) 0%, rgba(16, 11, 30, 0.92) 100%);
+  border: 1px solid rgba(246, 216, 139, 0.34);
+  box-shadow: 0 16px 36px rgba(6, 4, 16, 0.48), inset 0 0 24px rgba(246, 216, 139, 0.06);
+  text-align: center;
+}
+
+.hb-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff6e2;
+  letter-spacing: 0.06em;
+}
+
+.hb-desc {
+  margin: 0 auto 20px;
+  max-width: 290px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(248, 243, 234, 0.72);
+}
+
+.hb-pad {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.hb-ripple {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(246, 216, 139, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hb-pad.holding .hb-ripple-1 {
+  animation: hbRipple 1s ease-out infinite;
+}
+
+.hb-pad.holding .hb-ripple-2 {
+  animation: hbRipple 1s ease-out 0.24s infinite;
+}
+
+@keyframes hbRipple {
+  0% { transform: scale(0.95); opacity: 0.85; }
+  100% { transform: scale(1.52); opacity: 0; }
+}
+
+.hb-ring-svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.hb-ring-bg {
+  fill: none;
+  stroke: rgba(246, 216, 139, 0.2);
+  stroke-width: 3;
+}
+
+.hb-ring-prog {
+  fill: none;
+  stroke: #f6d88b;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-dasharray: 339.292;
+  stroke-dashoffset: 339.292;
+  filter: drop-shadow(0 0 6px rgba(246, 216, 139, 0.8));
+}
+
+.hb-core {
+  position: relative;
+  z-index: 2;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(246, 216, 139, 0.22) 0%, rgba(26, 13, 38, 0.92) 72%);
+  border: 1px solid rgba(246, 216, 139, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hb-pad.holding .hb-core {
+  transform: scale(0.94);
+  box-shadow: 0 0 28px rgba(246, 216, 139, 0.42);
+}
+
+.hb-emblem-svg {
+  width: 52px;
+  height: 52px;
+}
+
+.hb-status {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(246, 216, 139, 0.82);
+}
+
+.hb-revealed {
+  padding-top: 6px;
+}
+
+.hb-arc-svg {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto 10px;
+  display: block;
+}
+
+.hb-arc-path {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: hbArcDraw 1.2s ease-out forwards;
+}
+
+@keyframes hbArcDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+.hb-secret {
+  margin: 4px auto 8px;
+  max-width: 300px;
+  font-family: "Songti SC", "STSong", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #fff3d2;
+}
+
+/* Feature 3: 2027 Exclusive Luxury Boarding Pass with Tearable Stub */
+.boarding-section {
+  margin: 26px 0;
+}
+
+.boarding-pass {
+  position: relative;
+  border-radius: 20px;
+  overflow: visible;
+}
+
+.bp-main {
+  position: relative;
+  padding: 18px 18px 16px;
+  border-radius: 20px 20px 8px 8px;
+  background: linear-gradient(145deg, #2d1633 0%, #160d26 62%, #24132b 100%);
+  border: 1px solid rgba(246, 216, 139, 0.5);
+  border-bottom: none;
+  box-shadow: 0 16px 34px rgba(5, 3, 14, 0.52), inset 0 0 24px rgba(246, 216, 139, 0.08);
+}
+
+.bp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(246, 216, 139, 0.22);
+}
+
+.bp-airline {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: #f6d88b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bp-flight {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: rgba(248, 243, 234, 0.72);
+  font-family: Georgia, serif;
+  white-space: nowrap;
+}
+
+.bp-route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 0 14px;
+}
+
+.bp-city {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bp-city.right {
+  text-align: right;
+}
+
+.bp-code {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff6e0;
+}
+
+.bp-city small {
+  font-size: 11px;
+  color: rgba(246, 216, 139, 0.72);
+}
+
+.bp-plane {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bp-plane-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(246, 216, 139, 0.2), rgba(246, 216, 139, 0.75), rgba(246, 216, 139, 0.2));
+}
+
+.bp-plane-icon {
+  font-size: 16px;
+  color: #f6d88b;
+}
+
+.bp-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(246, 216, 139, 0.16);
+}
+
+.bp-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bp-meta-item span {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: rgba(246, 216, 139, 0.65);
+}
+
+.bp-meta-item strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f9f2e4;
+  letter-spacing: 0.04em;
+}
+
+.bp-stamp {
+  position: absolute;
+  right: 16px;
+  top: 52px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 2px solid #f6d88b;
+  background: rgba(34, 14, 30, 0.88);
+  color: #fff2cc;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transform: rotate(-12deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px rgba(246, 216, 139, 0.35);
+  animation: stampPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stampPop {
+  0% { opacity: 0; transform: scale(1.5) rotate(-18deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-12deg); }
+}
+
+.bp-perf {
+  position: relative;
+  height: 18px;
+  background: linear-gradient(180deg, #1b0f2a 0%, #190e26 100%);
+  border-left: 1px solid rgba(246, 216, 139, 0.45);
+  border-right: 1px solid rgba(246, 216, 139, 0.45);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+}
+
+.bp-dash {
+  width: 100%;
+  border-top: 1.5px dashed rgba(246, 216, 139, 0.48);
+}
+
+.bp-notch {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0d0a1c;
+  border: 1px solid rgba(246, 216, 139, 0.45);
+  transform: translateY(-50%);
+}
+
+.bp-notch.left { left: -10px; }
+.bp-notch.right { right: -10px; }
+
+.bp-stub {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 16px;
+  border-radius: 8px 8px 20px 20px;
+  background: linear-gradient(160deg, rgba(48, 26, 48, 0.94) 0%, rgba(22, 13, 34, 0.96) 100%);
+  border: 1px solid rgba(246, 216, 139, 0.5);
+  border-top: none;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+.bp-stub-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bp-stub-code {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(246, 216, 139, 0.72);
+}
+
+.bp-barcode {
+  width: 78px;
+  height: 16px;
+  background: repeating-linear-gradient(90deg, rgba(246, 216, 139, 0.75) 0 2px, transparent 2px 4px, rgba(246, 216, 139, 0.55) 4px 5px, transparent 5px 8px);
+}
+
+.bp-stub-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(246, 216, 139, 0.16);
+  border: 1px solid rgba(246, 216, 139, 0.45);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #fff3d2;
+}
+
+.bp-stub.tearing {
+  transform: translateY(28px) rotate(4.5deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bp-torn-footer {
+  padding: 12px 16px 14px;
+  border-radius: 0 0 20px 20px;
+  background: rgba(20, 12, 32, 0.88);
+  border: 1px solid rgba(246, 216, 139, 0.35);
+  border-top: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #fde6b0;
+}
+
+.bp-torn-footer .subtle-link-btn {
+  margin-top: 0;
+}
+
+/* Feature 1: Yanbao's 2027 Wish Capsule */
+.wish-card {
+  margin: 26px 0 30px;
+  padding: 24px 18px 22px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(44, 22, 46, 0.9) 0%, rgba(16, 11, 28, 0.94) 100%);
+  border: 1px solid rgba(246, 216, 139, 0.42);
+  box-shadow: 0 16px 36px rgba(6, 4, 16, 0.46), inset 0 0 24px rgba(246, 216, 139, 0.08);
+  text-align: center;
+}
+
+.wish-title {
+  margin: 0 0 6px;
+  font-size: 17.5px;
+  font-weight: 600;
+  color: #fff6e2;
+  letter-spacing: 0.04em;
+}
+
+.wish-sub {
+  margin: 0 auto 16px;
+  max-width: 300px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(248, 243, 234, 0.74);
+}
+
+.wish-input-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.wish-input {
+  width: 100%;
+  padding: 12px 14px 24px;
+  border-radius: 14px;
+  border: 1px solid rgba(246, 216, 139, 0.34);
+  background: rgba(10, 8, 22, 0.65);
+  color: #fff8e8;
+  font-family: "Songti SC", "PingFang SC", serif;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+}
+
+.wish-input:focus {
+  border-color: rgba(246, 216, 139, 0.72);
+  box-shadow: 0 0 0 2px rgba(246, 216, 139, 0.16);
+}
+
+.wish-input::placeholder {
+  color: rgba(248, 243, 234, 0.42);
+}
+
+.wish-count {
+  position: absolute;
+  right: 12px;
+  bottom: 7px;
+  font-size: 10.5px;
+  color: rgba(246, 216, 139, 0.58);
+}
+
+.wish-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.wish-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(246, 216, 139, 0.1);
+  border: 1px solid rgba(246, 216, 139, 0.28);
+  font-size: 11.5px;
+  color: #f6e4bc;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.wish-chip:active {
+  background: rgba(246, 216, 139, 0.24);
+  border-color: rgba(246, 216, 139, 0.6);
+}
+
+.wish-sealed-quote {
+  padding: 16px 14px;
+  border-radius: 14px;
+  background: rgba(246, 216, 139, 0.09);
+  border: 1px solid rgba(246, 216, 139, 0.42);
+  font-family: "Songti SC", "STSong", Georgia, serif;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #fff6e0;
+  margin-bottom: 10px;
+}
+
+.wish-sealed-badge {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  color: #f6d88b;
+}
+
 /* PREVIEW-ONLY START */
 .preview-switcher {
   position: fixed;

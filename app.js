@@ -319,6 +319,8 @@
     seenMemories: {},
     collectorUnlocked: false,
     claimedVouchers: {},
+    yanbaoWish: "",
+    boardingTorn: false,
     musicPlaying: false,
     voicePlaying: false
   };
@@ -340,6 +342,8 @@
         var vObj = JSON.parse(rawV);
         if (vObj && typeof vObj === "object") state.claimedVouchers = vObj;
       }
+      state.yanbaoWish = window.localStorage.getItem("yb365_yanbao_wish") || "";
+      state.boardingTorn = window.localStorage.getItem("yb365_boarding_torn") === "1";
     } catch (e) {}
   }
 
@@ -480,6 +484,18 @@
         }, idx * 280);
       })(i);
     }
+  }
+
+  function launchGoldenWishStar() {
+    shootingStars.push({
+      x: cw * 0.12,
+      y: ch * 0.18,
+      vx: 11.5,
+      vy: 4.8,
+      len: 130,
+      life: 1
+    });
+    launchFirework(cw * 0.72, ch * 0.34, 42);
   }
 
   function lerpArr(curr, target, t) {
@@ -918,6 +934,9 @@
     initVoiceWave();
     renderVouchers();
     updateCollectorUI();
+    initHeartbeatSync();
+    initBoardingPass();
+    initWishCapsule();
   }
 
   function initSeasonObserver() {
@@ -1192,7 +1211,17 @@
   var voiceAudioEl = null;
   var voiceTimer = null;
   var voiceElapsed = 0;
-  var VOICE_FALLBACK_DURATION = 18;
+  var VOICE_FALLBACK_DURATION = 21;
+  var VOICE_SUBTITLES = [
+    { t: 0,  text: "嫣宝，一周年快乐。" },
+    { t: 3,  text: "不知不觉，我们已经一起走过整整 365 天了。" },
+    { t: 6,  text: "谢谢你这一年里所有的温柔、可爱和偏爱。" },
+    { t: 9,  text: "换季的第一杯奶茶和每个晚安，我都会一直记得。" },
+    { t: 12, text: "新雪鞋已经备好，2027 我们一起去看一场真正的大雪。" },
+    { t: 15, text: "无论隔多远，零点钟声响起时，我都站在你身边。" },
+    { t: 18, text: "岁岁年年，老陈永远偏爱嫣宝。" }
+  ];
+  var activeLyricIdx = -1;
   var voiceWaveBars = [];
 
   function initVoiceWave() {
@@ -1207,6 +1236,36 @@
       wave.appendChild(bar);
       voiceWaveBars.push({ el: bar, base: heights[i] });
     }
+    initVoiceLyrics();
+  }
+
+  function initVoiceLyrics() {
+    var track = document.getElementById("voice-lyrics-track");
+    if (!track || track.children.length > 0) return;
+    for (var i = 0; i < VOICE_SUBTITLES.length; i++) {
+      var line = document.createElement("div");
+      line.className = "voice-lyric-line" + (i === 0 ? " active" : "");
+      line.textContent = VOICE_SUBTITLES[i].text;
+      track.appendChild(line);
+    }
+    activeLyricIdx = 0;
+    track.style.transform = "translateY(0px)";
+  }
+
+  function syncVoiceLyrics(currentSec) {
+    var track = document.getElementById("voice-lyrics-track");
+    if (!track) return;
+    var idx = 0;
+    for (var i = 0; i < VOICE_SUBTITLES.length; i++) {
+      if (currentSec >= VOICE_SUBTITLES[i].t) idx = i;
+    }
+    if (idx === activeLyricIdx) return;
+    activeLyricIdx = idx;
+    var lines = track.children;
+    for (var j = 0; j < lines.length; j++) {
+      lines[j].classList.toggle("active", j === idx);
+    }
+    track.style.transform = "translateY(" + (-idx * 28) + "px)";
   }
 
   function formatSec(sec) {
@@ -1239,6 +1298,7 @@
           var cur = voiceAudioEl.currentTime || 0;
           fill.style.width = Math.min(100, (cur / dur) * 100) + "%";
           timeEl.textContent = formatSec(cur) + " / " + formatSec(dur);
+          syncVoiceLyrics(cur);
           animateVoiceBars();
         }, 200);
       } else {
@@ -1267,6 +1327,7 @@
         var pct = Math.min(100, (voiceElapsed / VOICE_FALLBACK_DURATION) * 100);
         fill.style.width = pct + "%";
         timeEl.textContent = formatSec(voiceElapsed) + " / " + formatSec(VOICE_FALLBACK_DURATION);
+        syncVoiceLyrics(voiceElapsed);
         if (voiceElapsed >= VOICE_FALLBACK_DURATION) {
           voiceElapsed = 0;
           stopVoiceUI();
@@ -1538,6 +1599,255 @@
   }
 
   /* ========================================================================
+     9D. FEATURE 2: 3-SECOND LONG-PRESS TWIN-CITY HEARTBEAT SYNC
+     ======================================================================== */
+
+  var hbInitDone = false;
+  function initHeartbeatSync() {
+    if (hbInitDone) return;
+    var pad = document.getElementById("hb-pad");
+    var prog = document.getElementById("hb-ring-prog");
+    var statusEl = document.getElementById("hb-status");
+    var stageEl = document.getElementById("hb-stage");
+    var revEl = document.getElementById("hb-revealed");
+    var replayBtn = document.getElementById("hb-replay-btn");
+    if (!pad || !prog) return;
+    hbInitDone = true;
+
+    var CIRC = 339.292;
+    var HOLD_MS = 3000;
+    var holding = false;
+    var startTs = 0;
+    var hbRaf = null;
+    var lastPulseIdx = -1;
+
+    function resetHold(msg) {
+      holding = false;
+      if (hbRaf) {
+        window.cancelAnimationFrame(hbRaf);
+        hbRaf = null;
+      }
+      pad.classList.remove("holding");
+      prog.style.strokeDashoffset = String(CIRC);
+      lastPulseIdx = -1;
+      if (msg && statusEl) statusEl.textContent = msg;
+    }
+
+    function triggerHaptic() {
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate([45, 70, 55]);
+        }
+      } catch (e) {}
+    }
+
+    function completeSync() {
+      holding = false;
+      if (hbRaf) {
+        window.cancelAnimationFrame(hbRaf);
+        hbRaf = null;
+      }
+      pad.classList.remove("holding");
+      prog.style.strokeDashoffset = "0";
+      triggerHaptic();
+      launchFireworkSalvo(4);
+      playChime(659.25, 0.7, 0.075);
+      stageEl.classList.add("hidden");
+      revEl.classList.remove("hidden");
+      showToast("跨城心跳已同频 ♥");
+    }
+
+    function tickHold() {
+      if (!holding) return;
+      var elapsed = Date.now() - startTs;
+      var pct = Math.min(1, elapsed / HOLD_MS);
+      prog.style.strokeDashoffset = String(CIRC * (1 - pct));
+
+      var sec = Math.min(3, Math.floor(elapsed / 1000) + 1);
+      if (statusEl) statusEl.textContent = "正在跨越距离感应心跳… " + sec + "s / 3s";
+
+      var pulseIdx = Math.floor(elapsed / 950);
+      if (pulseIdx > lastPulseIdx) {
+        lastPulseIdx = pulseIdx;
+        triggerHaptic();
+        playChime(440 + pulseIdx * 70, 0.25, 0.04);
+      }
+
+      if (pct >= 1) {
+        completeSync();
+        return;
+      }
+      hbRaf = window.requestAnimationFrame(tickHold);
+    }
+
+    function startHold(e) {
+      if (e && e.cancelable) e.preventDefault();
+      if (holding) return;
+      holding = true;
+      startTs = Date.now();
+      lastPulseIdx = -1;
+      pad.classList.add("holding");
+      hbRaf = window.requestAnimationFrame(tickHold);
+    }
+
+    function cancelHold() {
+      if (!holding) return;
+      resetHold("还没满 3 秒哦，再长按一次试试 ♥");
+    }
+
+    if ("PointerEvent" in window) {
+      pad.addEventListener("pointerdown", startHold);
+      pad.addEventListener("pointerup", cancelHold);
+      pad.addEventListener("pointercancel", cancelHold);
+      pad.addEventListener("pointerleave", cancelHold);
+    } else {
+      pad.addEventListener("touchstart", startHold, { passive: false });
+      pad.addEventListener("touchend", cancelHold);
+      pad.addEventListener("touchcancel", cancelHold);
+      pad.addEventListener("mousedown", startHold);
+      window.addEventListener("mouseup", cancelHold);
+    }
+
+    pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+    if (replayBtn) {
+      replayBtn.addEventListener("click", function () {
+        revEl.classList.add("hidden");
+        stageEl.classList.remove("hidden");
+        resetHold("长按 3 秒开始感应 · 感受同频心跳");
+      });
+    }
+  }
+
+  /* ========================================================================
+     9E. FEATURE 3: 2027 EXCLUSIVE BOARDING PASS WITH TEARABLE STUB
+     ======================================================================== */
+
+  var bpInitDone = false;
+  function initBoardingPass() {
+    if (bpInitDone) return;
+    var tearBtn = document.getElementById("bp-tear-btn");
+    var stamp = document.getElementById("bp-stamp");
+    var footer = document.getElementById("bp-torn-footer");
+    var replayBtn = document.getElementById("bp-replay-btn");
+    if (!tearBtn || !stamp || !footer) return;
+    bpInitDone = true;
+
+    function applyTornState(isTorn, animate) {
+      if (isTorn) {
+        if (animate) {
+          tearBtn.classList.add("tearing");
+          var rect = tearBtn.getBoundingClientRect();
+          launchFirework(rect.left + rect.width * 0.5, rect.top, 40);
+          playChime(783.99, 0.55, 0.065);
+          setTimeout(function () {
+            tearBtn.classList.add("hidden");
+            tearBtn.classList.remove("tearing");
+            stamp.classList.remove("hidden");
+            footer.classList.remove("hidden");
+          }, 520);
+        } else {
+          tearBtn.classList.add("hidden");
+          stamp.classList.remove("hidden");
+          footer.classList.remove("hidden");
+        }
+      } else {
+        tearBtn.classList.remove("hidden", "tearing");
+        stamp.classList.add("hidden");
+        footer.classList.add("hidden");
+      }
+    }
+
+    applyTornState(state.boardingTorn, false);
+
+    tearBtn.addEventListener("click", function () {
+      if (state.boardingTorn) return;
+      state.boardingTorn = true;
+      try { window.localStorage.setItem("yb365_boarding_torn", "1"); } catch (e) {}
+      applyTornState(true, true);
+      showToast("登机牌已核销 · 2027 幸福启程 ✈️");
+    });
+
+    if (replayBtn) {
+      replayBtn.addEventListener("click", function () {
+        state.boardingTorn = false;
+        try { window.localStorage.removeItem("yb365_boarding_torn"); } catch (e) {}
+        applyTornState(false, false);
+      });
+    }
+  }
+
+  /* ========================================================================
+     9F. FEATURE 1: YANBAO'S 2027 WISH CAPSULE
+     ======================================================================== */
+
+  var wishInitDone = false;
+  function initWishCapsule() {
+    if (wishInitDone) return;
+    var input = document.getElementById("wish-input");
+    var countEl = document.getElementById("wish-count");
+    var editor = document.getElementById("wish-editor");
+    var sealed = document.getElementById("wish-sealed");
+    var quoteEl = document.getElementById("wish-sealed-quote");
+    var sealBtn = document.getElementById("wish-seal-btn");
+    var editBtn = document.getElementById("wish-edit-btn");
+    var chips = document.querySelectorAll(".wish-chip");
+    if (!input || !sealBtn) return;
+    wishInitDone = true;
+
+    function syncCount() {
+      if (countEl) countEl.textContent = input.value.length + " / 60";
+    }
+
+    function showSealedView(text) {
+      quoteEl.textContent = "“" + text + "”";
+      editor.classList.add("hidden");
+      sealed.classList.remove("hidden");
+    }
+
+    function showEditorView() {
+      input.value = state.yanbaoWish || "";
+      syncCount();
+      sealed.classList.add("hidden");
+      editor.classList.remove("hidden");
+    }
+
+    if (state.yanbaoWish) {
+      showSealedView(state.yanbaoWish);
+    } else {
+      syncCount();
+    }
+
+    input.addEventListener("input", syncCount);
+
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener("click", function () {
+        input.value = this.getAttribute("data-wish") || "";
+        syncCount();
+        input.focus();
+      });
+    }
+
+    sealBtn.addEventListener("click", function () {
+      var val = (input.value || "").trim();
+      if (!val) {
+        showToast("先写下一句 2027 心愿，或轻触上方灵感词条 ✨");
+        return;
+      }
+      state.yanbaoWish = val;
+      try { window.localStorage.setItem("yb365_yanbao_wish", val); } catch (e) {}
+      showSealedView(val);
+      launchGoldenWishStar();
+      playChime(659.25, 0.65, 0.07);
+      showToast("心愿已封存进 2027 时光宇宙，将同步印入纪念海报 ✨");
+    });
+
+    if (editBtn) {
+      editBtn.addEventListener("click", showEditorView);
+    }
+  }
+
+  /* ========================================================================
      10. KEEPSAKE POSTER GENERATOR (1080x1920 WITH REAL POLAROID PHOTO COLLAGE)
      ======================================================================== */
 
@@ -1759,11 +2069,49 @@
       g.fillText(promises[pr], 152, py - 2);
     }
 
-    // Closing Quote
+    // Closing Quote OR Yanbao's Sealed 2027 Wish Box
     g.textAlign = "center";
-    g.fillStyle = "rgba(248, 243, 234, 0.88)";
-    g.font = "400 32px 'Songti SC', 'STSong', Georgia, serif";
-    g.fillText("“ 这个冬天，想和你一起看雪，也想和你一起变老。”", 540, 1630);
+    var wishText = (state.yanbaoWish || "").trim();
+    if (wishText) {
+      g.fillStyle = "rgba(246, 216, 139, 0.1)";
+      g.fillRect(118, 1546, 844, 132);
+      g.strokeStyle = "rgba(246, 216, 139, 0.5)";
+      g.lineWidth = 1.6;
+      g.strokeRect(118, 1546, 844, 132);
+
+      g.fillStyle = "#f6d88b";
+      g.font = "600 22px -apple-system, 'PingFang SC', sans-serif";
+      g.fillText("✦ 嫣宝的 2027 心愿 ✦", 540, 1582);
+
+      g.fillStyle = "#fff8e8";
+      g.font = "500 28px 'Songti SC', 'STSong', Georgia, serif";
+      var fullWish = "“" + wishText + "”";
+      var lines = [];
+      var curLine = "";
+      for (var chIdx = 0; chIdx < fullWish.length; chIdx++) {
+        var testLine = curLine + fullWish.charAt(chIdx);
+        if (g.measureText(testLine).width > 760 && curLine.length > 0) {
+          lines.push(curLine);
+          curLine = fullWish.charAt(chIdx);
+        } else {
+          curLine = testLine;
+        }
+      }
+      if (curLine) lines.push(curLine);
+      if (lines.length > 2) {
+        lines = [lines[0], lines[1].slice(0, -1) + "…”"];
+      }
+      if (lines.length === 1) {
+        g.fillText(lines[0], 540, 1636);
+      } else {
+        g.fillText(lines[0], 540, 1622);
+        g.fillText(lines[1], 540, 1658);
+      }
+    } else {
+      g.fillStyle = "rgba(248, 243, 234, 0.88)";
+      g.font = "400 32px 'Songti SC', 'STSong', Georgia, serif";
+      g.fillText("“ 这个冬天，想和你一起看雪，也想和你一起变老。”", 540, 1630);
+    }
 
     // Footer Date
     g.fillStyle = "#f6d88b";

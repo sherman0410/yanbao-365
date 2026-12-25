@@ -9,7 +9,7 @@
   <title>老陈 &amp; 嫣宝 · 365 天时光宇宙</title>
   <meta name="description" content="2026 → 2027，老陈送给嫣宝的一周年时光宇宙。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23160c1f' stroke='%23f6d88b' stroke-width='2.5'/%3E%3Cpath d='M32 12l4.8 14.2L51 31l-14.2 4.8L32 50l-4.8-14.2L13 31l14.2-4.8z' fill='%23f6d88b'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
@@ -201,7 +201,7 @@
           <div class="voice-card" id="voice-card">
             <div class="voice-card-top">
               <span class="voice-badge">&#127897; 专属语音信</span>
-              <span class="voice-time" id="voice-time">00:00 / 00:18</span>
+              <span class="voice-time" id="voice-time">00:00 / 00:21</span>
             </div>
             <h3 class="voice-title">老陈留给嫣宝的一周年语音</h3>
             <div class="voice-player">
@@ -212,6 +212,9 @@
             </div>
             <div class="voice-bar-track">
               <div class="voice-bar-fill" id="voice-bar-fill"></div>
+            </div>
+            <div class="voice-lyrics-viewport" id="voice-lyrics-viewport" aria-live="polite">
+              <div class="voice-lyrics-track" id="voice-lyrics-track"></div>
             </div>
             <p class="voice-note" id="voice-note">老陈的专属语音位已就绪 &middot; 轻触试听专属旋律，录音放入后将自动播放原声</p>
           </div>
@@ -283,6 +286,147 @@
                 <p class="vouchers-sub">轻触每张鎏金券面即可翻转盖章收藏，2027 全年随时兑现</p>
               </div>
               <div class="vouchers-grid" id="vouchers-grid"></div>
+            </div>
+
+            <!-- Feature 2: 3-Second Long-Press Twin-City Heartbeat Sync -->
+            <div class="heartbeat-card" id="heartbeat-card">
+              <p class="eyebrow">TWIN-CITY HEARTBEAT SYNC</p>
+              <h3 class="hb-title">跨城心跳同频 &middot; 感应彼此</h3>
+              <p class="hb-desc">长按下方星光指纹 3 秒，把两座城市的心跳调成同一频率</p>
+
+              <div class="hb-stage" id="hb-stage">
+                <button type="button" class="hb-pad" id="hb-pad" aria-label="长按 3 秒感应跨城心跳">
+                  <span class="hb-ripple hb-ripple-1" aria-hidden="true"></span>
+                  <span class="hb-ripple hb-ripple-2" aria-hidden="true"></span>
+                  <svg class="hb-ring-svg" viewBox="0 0 124 124" aria-hidden="true">
+                    <circle class="hb-ring-bg" cx="62" cy="62" r="54" />
+                    <circle class="hb-ring-prog" id="hb-ring-prog" cx="62" cy="62" r="54" />
+                  </svg>
+                  <span class="hb-core" aria-hidden="true">
+                    <svg class="hb-emblem-svg" viewBox="0 0 64 64">
+                      <path d="M18 32c0-7.7 6.3-14 14-14s14 6.3 14 14c0 9-5 15.5-14 21" fill="none" stroke="rgba(246,216,139,0.45)" stroke-width="1.6" stroke-linecap="round" />
+                      <path d="M23 32c0-5 4-9 9-9s9 4 9 9c0 6.2-3.4 10.8-9 15" fill="none" stroke="rgba(246,216,139,0.68)" stroke-width="1.6" stroke-linecap="round" />
+                      <path d="M32 39.5c-5.4-3.8-8.5-6.9-8.5-10.3 0-2.6 2-4.6 4.5-4.6 1.6 0 3.1.9 4 2.3.9-1.4 2.4-2.3 4-2.3 2.5 0 4.5 2 4.5 4.6 0 3.4-3.1 6.5-8.5 10.3z" fill="#f6d88b" />
+                    </svg>
+                  </span>
+                </button>
+                <p class="hb-status" id="hb-status">长按 3 秒开始感应 &middot; 感受同频心跳</p>
+              </div>
+
+              <div class="hb-revealed hidden" id="hb-revealed">
+                <svg class="hb-arc-svg" viewBox="0 0 300 96" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="hbArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#f6d88b" stop-opacity="0.35" />
+                      <stop offset="50%" stop-color="#fff3ce" stop-opacity="1" />
+                      <stop offset="100%" stop-color="#f6d88b" stop-opacity="0.35" />
+                    </linearGradient>
+                  </defs>
+                  <path class="hb-arc-path" d="M 38 72 Q 150 6 262 72" fill="none" stroke="url(#hbArcGrad)" stroke-width="2" stroke-linecap="round" />
+                  <circle cx="38" cy="72" r="5" fill="#f6d88b" />
+                  <circle cx="38" cy="72" r="11" fill="rgba(246,216,139,0.22)" />
+                  <circle cx="262" cy="72" r="5" fill="#f6d88b" />
+                  <circle cx="262" cy="72" r="11" fill="rgba(246,216,139,0.22)" />
+                  <text x="38" y="91" text-anchor="middle" fill="#fde6b0" font-size="11">老陈</text>
+                  <text x="262" y="91" text-anchor="middle" fill="#fde6b0" font-size="11">嫣宝</text>
+                  <text x="150" y="34" text-anchor="middle" fill="#ffd2dc" font-size="16">&#9829;</text>
+                </svg>
+                <p class="hb-secret">「无论相隔多少公里，跨年零点这一秒，我的心跳和你同频 —— 老陈」</p>
+                <button type="button" class="subtle-link-btn" id="hb-replay-btn">重新感应心跳</button>
+              </div>
+            </div>
+
+            <!-- Feature 3: 2027 Exclusive Luxury Boarding Pass with Tearable Stub -->
+            <div class="boarding-section" id="boarding-section">
+              <div class="boarding-pass" id="boarding-pass">
+                <div class="bp-main">
+                  <div class="bp-top">
+                    <span class="bp-airline">STARLIGHT AIRLINES &middot; 2027 爱的头等舱</span>
+                    <span class="bp-flight">FLIGHT LC-0101</span>
+                  </div>
+                  <div class="bp-route">
+                    <div class="bp-city">
+                      <span class="bp-code">2026.01.01</span>
+                      <small>初遇起点</small>
+                    </div>
+                    <div class="bp-plane" aria-hidden="true">
+                      <span class="bp-plane-line"></span>
+                      <span class="bp-plane-icon">&#9992;</span>
+                      <span class="bp-plane-line"></span>
+                    </div>
+                    <div class="bp-city right">
+                      <span class="bp-code">FOREVER</span>
+                      <small>岁岁年年</small>
+                    </div>
+                  </div>
+                  <div class="bp-meta-grid">
+                    <div class="bp-meta-item">
+                      <span>PASSENGER</span>
+                      <strong>老陈 &amp; 嫣宝</strong>
+                    </div>
+                    <div class="bp-meta-item">
+                      <span>SEAT</span>
+                      <strong>520A / 520B</strong>
+                    </div>
+                    <div class="bp-meta-item">
+                      <span>GATE</span>
+                      <strong>365</strong>
+                    </div>
+                    <div class="bp-meta-item">
+                      <span>BOARDING</span>
+                      <strong>2027.01.01 00:00</strong>
+                    </div>
+                  </div>
+                  <div class="bp-stamp hidden" id="bp-stamp">已核销 &middot; 2027 启程</div>
+                </div>
+
+                <div class="bp-perf" aria-hidden="true">
+                  <span class="bp-notch left"></span>
+                  <span class="bp-dash"></span>
+                  <span class="bp-notch right"></span>
+                </div>
+
+                <button type="button" class="bp-stub" id="bp-tear-btn" aria-label="轻触撕开登机牌票根">
+                  <div class="bp-stub-top">
+                    <span class="bp-stub-code">STUB &middot; LC-0101 &middot; 520A/B</span>
+                    <span class="bp-barcode" aria-hidden="true"></span>
+                  </div>
+                  <span class="bp-stub-cta">&#9986; 轻触撕开票根 &middot; 登机前往 2027</span>
+                </button>
+
+                <div class="bp-torn-footer hidden" id="bp-torn-footer">
+                  <span>&#10022; 登机牌已核销 &middot; 2027 幸福航程已启程</span>
+                  <button type="button" class="subtle-link-btn" id="bp-replay-btn">重看撕票</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feature 1: Yanbao's 2027 Wish Capsule (syncs into 1080x1920 Poster) -->
+            <div class="wish-card" id="wish-card">
+              <p class="eyebrow">2027 WISH CAPSULE</p>
+              <h3 class="wish-title">写给 2027 的回信 &middot; 嫣宝的心愿胶囊</h3>
+              <p class="wish-sub">写下你的 2027 心愿，封存后会化作金色流星，并同步印进下方的一周年纪念海报</p>
+
+              <div class="wish-editor" id="wish-editor">
+                <div class="wish-input-wrap">
+                  <textarea id="wish-input" class="wish-input" rows="2" maxlength="60" placeholder="写一句 2027 想和老陈一起去的地方，或一句给他的悄悄话…"></textarea>
+                  <span class="wish-count" id="wish-count">0 / 60</span>
+                </div>
+                <div class="wish-chips" id="wish-chips">
+                  <button type="button" class="wish-chip" data-wish="去雪原看一场大雪">去雪原看一场大雪</button>
+                  <button type="button" class="wish-chip" data-wish="2027 也要一直偏爱我">2027 也要一直偏爱我</button>
+                  <button type="button" class="wish-chip" data-wish="下个一周年还在身边">下个一周年还在身边</button>
+                </div>
+                <button type="button" class="gold-cta small wish-seal-btn" id="wish-seal-btn">
+                  <span>&#10024; 封存进时光宇宙</span>
+                </button>
+              </div>
+
+              <div class="wish-sealed hidden" id="wish-sealed">
+                <div class="wish-sealed-quote" id="wish-sealed-quote"></div>
+                <p class="wish-sealed-badge">&#10022; 已封存进 2027 时光宇宙 &middot; 将同步印入纪念海报</p>
+                <button type="button" class="subtle-link-btn" id="wish-edit-btn">修改心愿</button>
+              </div>
             </div>
 
             <div class="poster-cta-wrap">
@@ -402,6 +546,6 @@
   </div>
   <!-- PREVIEW-ONLY END -->
 
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>
