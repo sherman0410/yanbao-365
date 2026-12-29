@@ -39,6 +39,22 @@
     }
   ];
 
+  /* 嫣宝送我的礼物 · keepsake cards, already unwrapped */
+  var HER_GIFTS = [
+    {
+      id: "her-gift-1",
+      title: "被你监督的健身计划",
+      note: "怕我练得辛苦又吃不好，你连蛋白粉都替我挑好了。这罐我会一勺一勺喝完，把身体练好，陪你更久。",
+      img: "assets/her-gift-1.jpg"
+    },
+    {
+      id: "her-gift-2",
+      title: "一天至少想你两次",
+      note: "早上刷牙想你一次，晚上刷牙再想你一次。这大概是你最聪明的一招。",
+      img: "assets/her-gift-2.jpg"
+    }
+  ];
+
   /* ========================================================================
      1. DATA: 6 COUNTDOWN STARS, 4 SEASONS + 17 REAL MEMORIES, 3 COUPLE QUESTIONS
      ======================================================================== */
@@ -976,6 +992,7 @@
     updateCollectorUI();
     initHeartbeatSync();
     initBoardingPass();
+    initHerGifts();
     initGiftBoxes();
     initWishCapsule();
   }
@@ -2146,6 +2163,132 @@
         }
       };
       window.addEventListener("scroll", onScroll);
+    }
+  }
+
+  var herGiftsInitDone = false;
+  function initHerGifts() {
+    if (herGiftsInitDone) return;
+    var grid = document.getElementById("her-gifts-grid");
+    if (!grid) return;
+    herGiftsInitDone = true;
+    grid.innerHTML = "";
+
+    var entries = [];
+
+    function load(entry) {
+      if (entry.loaded || !entry.gift.img) return;
+      entry.loaded = true;
+      attachRetry(entry.img, entry.gift.img);
+      entry.img.src = entry.gift.img;
+    }
+
+    for (var i = 0; i < HER_GIFTS.length; i++) {
+      (function (gift, idx) {
+        var card = document.createElement("article");
+        card.className = "her-gift-card";
+        card.setAttribute("data-her-gift-id", gift.id);
+
+        var sides = ["left", "right"];
+        for (var t = 0; t < sides.length; t++) {
+          var tape = document.createElement("span");
+          tape.className = "her-gift-tape her-gift-tape-" + sides[t];
+          tape.setAttribute("aria-hidden", "true");
+          card.appendChild(tape);
+        }
+
+        var photo = document.createElement("button");
+        photo.type = "button";
+        photo.className = "her-gift-photo";
+        photo.setAttribute("aria-label", "放大查看：" + gift.title);
+        var img = document.createElement("img");
+        img.alt = gift.title;
+        img.decoding = "async";
+        photo.appendChild(img);
+        var zoom = document.createElement("span");
+        zoom.className = "her-gift-zoom";
+        zoom.textContent = "点图放大";
+        photo.appendChild(zoom);
+        card.appendChild(photo);
+
+        var caption = document.createElement("div");
+        caption.className = "her-gift-caption";
+
+        var meta = document.createElement("div");
+        meta.className = "her-gift-meta";
+        var no = document.createElement("span");
+        no.className = "her-gift-no";
+        no.textContent = "FROM YANBAO · " + pad2(idx + 1);
+        var stamp = document.createElement("span");
+        stamp.className = "her-gift-stamp";
+        stamp.textContent = "已签收 · 被你偏爱着";
+        meta.appendChild(no);
+        meta.appendChild(stamp);
+        caption.appendChild(meta);
+
+        var title = document.createElement("h3");
+        title.className = "her-gift-card-title";
+        title.textContent = gift.title;
+        caption.appendChild(title);
+
+        var note = document.createElement("p");
+        note.className = "her-gift-note";
+        var phrases = gift.note.match(/[^，。！？]+[，。！？]?/g) || [gift.note];
+        for (var p = 0; p < phrases.length; p++) {
+          var phrase = document.createElement("span");
+          phrase.className = "her-gift-phrase";
+          phrase.textContent = phrases[p];
+          note.appendChild(phrase);
+        }
+        caption.appendChild(note);
+        card.appendChild(caption);
+        grid.appendChild(card);
+
+        var entry = { gift: gift, card: card, img: img, loaded: false };
+        entries.push(entry);
+
+        photo.addEventListener("click", function () {
+          load(entry);
+          openGiftLightbox(gift, gift.img);
+          document.getElementById("lightbox-season").textContent = "GIFTS FROM YANBAO · 嫣宝送我的礼物";
+        });
+      })(HER_GIFTS[i], i);
+    }
+
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (observed) {
+        for (var o = 0; o < observed.length; o++) {
+          if (!observed[o].isIntersecting) continue;
+          for (var e = 0; e < entries.length; e++) {
+            if (entries[e].card === observed[o].target) {
+              load(entries[e]);
+              obs.unobserve(entries[e].card);
+            }
+          }
+        }
+      }, { rootMargin: "160px 0px", threshold: 0.01 });
+      for (var k = 0; k < entries.length; k++) obs.observe(entries[k].card);
+    } else {
+      var check = function () {
+        var remaining = false;
+        for (var e = 0; e < entries.length; e++) {
+          var entry = entries[e];
+          if (entry.loaded) continue;
+          var r = entry.card.getBoundingClientRect();
+          if (entry.card.offsetParent !== null && r.top < window.innerHeight + 160 && r.bottom > -160) {
+            load(entry);
+          } else {
+            remaining = true;
+          }
+        }
+        if (!remaining) {
+          window.removeEventListener("scroll", check);
+          window.removeEventListener("resize", check);
+        }
+      };
+      window.addEventListener("scroll", check);
+      window.addEventListener("resize", check);
+      check();
     }
   }
 

@@ -2985,6 +2985,212 @@ button {
   background: #17121f;
 }
 
+/* ==========================================================================
+   V5: 嫣宝送我的礼物 (ivory Polaroid keepsakes)
+   ========================================================================== */
+.her-gifts-section {
+  margin: 36px 0 48px;
+  scroll-margin-top: 132px;
+}
+
+.her-gifts-title {
+  padding: 0;
+  font-size: 21px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.her-gifts-title span,
+.her-gifts-desc span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.her-gifts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 38px;
+  margin-top: 32px;
+  padding: 0 8px;
+}
+
+.her-gift-card {
+  position: relative;
+  width: 94%;
+  max-width: 350px;
+  margin: 0 auto;
+  padding: 12px 12px 20px;
+  border-radius: 3px;
+  background: linear-gradient(145deg, #fffaf0 0%, #f8f0df 65%, #f1e6d0 100%);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.48), 0 2px 4px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+  -webkit-transform: rotate(-2deg);
+  transform: rotate(-2deg);
+}
+
+.her-gift-card:nth-child(even) {
+  -webkit-transform: rotate(2deg);
+  transform: rotate(2deg);
+}
+
+.her-gift-tape {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: 78px;
+  height: 23px;
+  background: repeating-linear-gradient(45deg, rgba(255, 244, 207, 0.25) 0, rgba(255, 244, 207, 0.25) 5px, rgba(197, 147, 63, 0.08) 5px, rgba(197, 147, 63, 0.08) 10px), linear-gradient(90deg, #c99d4b, #f5dda0 48%, #d6ad60);
+  opacity: 0.91;
+  box-shadow: 0 2px 4px rgba(40, 25, 8, 0.24);
+  pointer-events: none;
+}
+
+.her-gift-tape-left {
+  left: -17px;
+  -webkit-transform: rotate(-38deg);
+  transform: rotate(-38deg);
+}
+
+.her-gift-tape-right {
+  right: -17px;
+  -webkit-transform: rotate(38deg);
+  transform: rotate(38deg);
+}
+
+.her-gift-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #e8deca;
+  cursor: zoom-in;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.her-gift-photo::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-shadow: inset 0 0 0 1px rgba(80, 58, 30, 0.16);
+  pointer-events: none;
+}
+
+.her-gift-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 300px;
+  object-fit: contain;
+  background: linear-gradient(135deg, #eee5d4, #dfd2bc);
+}
+
+.her-gift-photo:focus {
+  outline: none;
+  outline: 2px solid #b58b3e;
+  outline-offset: 2px;
+}
+
+.her-gift-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(20, 14, 25, 0.7);
+  color: #fff2d3;
+  font-size: 10px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.her-gift-caption {
+  padding: 14px 5px 0;
+  text-align: center;
+}
+
+.her-gift-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.her-gift-no {
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: #927953;
+}
+
+.her-gift-stamp {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid #b58e43;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #fff8e8;
+  color: #9b7024;
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  -webkit-transform: rotate(-5deg);
+  transform: rotate(-5deg);
+}
+
+.her-gift-card-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #453225;
+}
+
+.her-gift-note {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #695443;
+  text-align: center;
+}
+
+.her-gift-phrase {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.her-gifts-closing {
+  margin: 32px 0 0;
+  padding: 0 4px;
+  text-align: center;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+  color: rgba(246, 216, 139, 0.88);
+}
+
+.her-gifts-closing::before {
+  content: "✦";
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+@media (max-width: 340px) {
+  .her-gifts-title { font-size: 19px; }
+  .her-gift-meta { flex-wrap: wrap; justify-content: center; }
+  .her-gift-no { width: 100%; margin-bottom: 6px; }
+  .her-gifts-closing { font-size: 12px; letter-spacing: 0; }
+}
+
 /* PREVIEW-ONLY START */
 .preview-switcher {
   position: fixed;
