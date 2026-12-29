@@ -325,7 +325,7 @@
   }
 
   /* ========================================================================
-     2. STATE & TIME HANDLING (WITH PREVIEW-ONLY OVERRIDE)
+     2. STATE & TIME HANDLING
      ======================================================================== */
 
   var VOUCHERS = [
@@ -432,25 +432,8 @@
     } catch (e) {}
   }
 
-  /* PREVIEW-ONLY START */
-  var PREVIEW_TIMES = {
-    "1226": Date.parse("2026-12-26T20:15:00+08:00"),
-    "1229": Date.parse("2026-12-29T21:30:00+08:00"),
-    "1231": Date.parse("2026-12-31T23:45:00+08:00"),
-    "0101": Date.parse("2027-01-01T00:05:00+08:00")
-  };
-  var pvParam = "";
-  try { pvParam = (new URLSearchParams(window.location.search)).get("pv") || ""; } catch (e) {}
-  var previewKey = PREVIEW_TIMES[pvParam] ? pvParam : "0101";
-  var previewStartReal = Date.now();
-  /* PREVIEW-ONLY END */
 
   function getNowTs() {
-    /* PREVIEW-ONLY START */
-    if (previewKey && PREVIEW_TIMES[previewKey]) {
-      return PREVIEW_TIMES[previewKey] + (Date.now() - previewStartReal);
-    }
-    /* PREVIEW-ONLY END */
     return Date.now();
   }
 
@@ -829,6 +812,7 @@
     var now = getNowTs();
     var container = document.getElementById("star-nodes");
     container.innerHTML = "";
+    lastStarCount = countUnlockedStars();
     var unlockedCount = 0;
 
     for (var i = 0; i < COUNTDOWN_STARS.length; i++) {
@@ -851,7 +835,7 @@
           "</span>";
 
         btn.addEventListener("click", function () {
-          if (isUnlocked) {
+          if (getNowTs() >= star.unlockTs) {
             openNoteModal(star);
             launchFirework(cw * 0.5, ch * 0.3, 24);
           } else {
@@ -884,6 +868,11 @@
   }
 
   function runTeaseCountdown() {
+    if (getNowTs() >= ANNIVERSARY_TS) {
+      checkTime();
+      return;
+    }
+    document.getElementById("tease-overlay").classList.add("hidden");
     var overlay = document.getElementById("tease-overlay");
     var numEl = document.getElementById("tease-number");
     var capEl = document.getElementById("tease-caption");
@@ -893,6 +882,10 @@
     var idx = 0;
 
     function tick() {
+      if (state.mode !== "countdown" || getNowTs() >= ANNIVERSARY_TS) {
+        overlay.classList.add("hidden");
+        return;
+      }
       numEl.textContent = steps[idx];
       if (steps[idx] === "2027") {
         capEl.textContent = "1 月 1 日零点一到，我们的 365 天时光宇宙就会为你点亮 ✨";
@@ -918,6 +911,7 @@
      ======================================================================== */
 
   function buildTimeTunnel() {
+    if (getNowTs() < ANNIVERSARY_TS || !anniversaryMounted) return;
     if (state.tunnelBuilt) return;
     state.tunnelBuilt = true;
 
@@ -2484,10 +2478,34 @@
      11. VIEW ORCHESTRATION & EVENTS
      ======================================================================== */
 
+  var anniversaryMounted = false;
+  function mountAnniversaryContent() {
+    if (anniversaryMounted || getNowTs() < ANNIVERSARY_TS) return;
+    var templates = document.querySelectorAll("template.anniversary-template");
+    for (var i = 0; i < templates.length; i++) {
+      var t = templates[i];
+      t.parentNode.insertBefore(t.content, t);
+      t.parentNode.removeChild(t);
+    }
+    anniversaryMounted = true;
+    bindAnniversaryEvents();
+  }
+
+  var lastStarCount = -1;
+  function countUnlockedStars() {
+    var now = getNowTs();
+    var n = 0;
+    for (var i = 0; i < COUNTDOWN_STARS.length; i++) {
+      if (now >= COUNTDOWN_STARS[i].unlockTs) n++;
+    }
+    return n;
+  }
+
   function syncMode() {
     var now = getNowTs();
     var isAnniversary = now >= ANNIVERSARY_TS;
     var cdView = document.getElementById("countdown-view");
+    if (isAnniversary) mountAnniversaryContent();
     var annView = document.getElementById("anniversary-view");
 
     if (isAnniversary) {
@@ -2506,7 +2524,7 @@
     } else {
       state.mode = "countdown";
       state.activeTheme = "countdown";
-      annView.classList.add("hidden");
+      if (annView) annView.classList.add("hidden");
       cdView.classList.remove("hidden");
       renderCountdownClock();
       renderConstellation();
@@ -2514,6 +2532,7 @@
   }
 
   function openCurtain() {
+    if (getNowTs() < ANNIVERSARY_TS || !anniversaryMounted) return;
     if (state.openingInProgress || state.curtainOpened) return;
     state.openingInProgress = true;
     if (!state.musicPlaying) startMusic();
@@ -2570,7 +2589,10 @@
       initParticles();
     });
 
+    window.addEventListener("pageshow", checkTime);
+    window.addEventListener("focus", checkTime);
     document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) checkTime();
       if (document.hidden && rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
@@ -2590,6 +2612,9 @@
       if (e.target === this) closeNoteModal();
     });
 
+  }
+
+  function bindAnniversaryEvents() {
     document.getElementById("enter-tunnel-btn").addEventListener("click", openCurtain);
 
     document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
@@ -2656,31 +2681,28 @@
     document.getElementById("poster-modal").addEventListener("click", function (e) {
       if (e.target === this) closePosterModal();
     });
+  }
 
-    /* PREVIEW-ONLY START */
-    var pvBtns = document.querySelectorAll(".pv-btn");
-    for (var i = 0; i < pvBtns.length; i++) {
-      pvBtns[i].classList.toggle("active", pvBtns[i].getAttribute("data-pv") === previewKey);
-      pvBtns[i].addEventListener("click", function () {
-        previewKey = this.getAttribute("data-pv");
-        previewStartReal = Date.now();
-        for (var j = 0; j < pvBtns.length; j++) {
-          pvBtns[j].classList.toggle("active", pvBtns[j] === this);
-        }
-        if (previewKey === "0101") {
-          state.curtainOpened = false;
-          state.openingInProgress = false;
-          state.warpBoost = 0;
-          var ci = document.getElementById("curtain-inner");
-          var ws = document.getElementById("warp-stage");
-          if (ci) ci.classList.remove("warping");
-          if (ws) ws.classList.add("hidden");
-        }
+  function checkTime() {
+    if (state.mode === "countdown") {
+      renderCountdownClock();
+      if (getNowTs() >= ANNIVERSARY_TS) {
+        closeNoteModal();
+        document.getElementById("tease-overlay").classList.add("hidden");
+        document.getElementById("toast").classList.add("hidden");
         window.scrollTo(0, 0);
         syncMode();
-      });
+        document.body.classList.add("midnight-celebration");
+        launchFireworkSalvo(6);
+        setTimeout(function () {
+          document.body.classList.remove("midnight-celebration");
+        }, 4500);
+      } else if (countUnlockedStars() !== lastStarCount) {
+        renderConstellation();
+      }
+    } else if (getNowTs() < ANNIVERSARY_TS) {
+      window.location.reload();
     }
-    /* PREVIEW-ONLY END */
   }
 
   function boot() {
@@ -2691,14 +2713,7 @@
     syncMode();
     rafId = window.requestAnimationFrame(drawFrame);
 
-    setInterval(function () {
-      if (state.mode === "countdown") {
-        renderCountdownClock();
-        if (getNowTs() >= ANNIVERSARY_TS) {
-          syncMode();
-        }
-      }
-    }, 1000);
+    setInterval(checkTime, 1000);
   }
 
   if (document.readyState === "loading") {

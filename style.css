@@ -2985,41 +2985,6 @@ button {
   background: #17121f;
 }
 
-/* PREVIEW-ONLY START */
-.preview-switcher {
-  position: fixed;
-  left: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  z-index: 70;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  border-radius: 999px;
-  background: rgba(12, 10, 24, 0.84);
-  border: 1px solid rgba(246, 216, 139, 0.34);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+body.midnight-celebration #cosmos-canvas {
+  z-index: 65;
 }
-
-.pv-tag {
-  font-size: 10.5px;
-  color: rgba(246, 216, 139, 0.78);
-  padding: 0 4px 0 6px;
-}
-
-.pv-btn {
-  padding: 5px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  color: rgba(248, 243, 234, 0.75);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.pv-btn.active {
-  background: rgba(246, 216, 139, 0.24);
-  color: #fff6dc;
-  font-weight: 600;
-}
-/* PREVIEW-ONLY END */

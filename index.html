@@ -9,7 +9,7 @@
   <title>老陈 &amp; 嫣宝 · 365 天时光宇宙</title>
   <meta name="description" content="2026 → 2027，老陈送给嫣宝的一周年时光宇宙。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23160c1f' stroke='%23f6d88b' stroke-width='2.5'/%3E%3Cpath d='M32 12l4.8 14.2L51 31l-14.2 4.8L32 50l-4.8-14.2L13 31l14.2-4.8z' fill='%23f6d88b'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
@@ -73,6 +73,7 @@
   </main>
 
   <!-- PART B/C/D: JAN 1, 2027 FULL ANNIVERSARY EXPERIENCE -->
+  <template class="anniversary-template">
   <div id="anniversary-view" class="view hidden">
     <!-- Opening Curtain: Animated Celestial Astrolabe Time Capsule -->
     <section class="opening-curtain" id="opening-curtain">
@@ -456,6 +457,7 @@
       </footer>
     </div>
   </div>
+  </template>
 
   <!-- Daily Star Love Note Modal -->
   <div class="modal-backdrop hidden" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
@@ -469,6 +471,7 @@
     </div>
   </div>
 
+  <template class="anniversary-template">
   <!-- Fullscreen Photo Lightbox (+ Time Movie Mode) -->
   <div class="modal-backdrop hidden" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="照片全屏预览">
     <div class="lightbox-wrap">
@@ -537,6 +540,7 @@
       </div>
     </div>
   </div>
+  </template>
 
   <!-- Countdown 3-2-1 Tease Overlay -->
   <div class="tease-overlay hidden" id="tease-overlay" aria-live="polite">
@@ -547,16 +551,7 @@
   <!-- Toast -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- PREVIEW-ONLY START -->
-  <div class="preview-switcher" id="preview-switcher" aria-label="预览日期切换">
-    <span class="pv-tag">预览</span>
-    <button type="button" class="pv-btn" data-pv="1226">12/26</button>
-    <button type="button" class="pv-btn" data-pv="1229">12/29</button>
-    <button type="button" class="pv-btn" data-pv="1231">12/31</button>
-    <button type="button" class="pv-btn active" data-pv="0101">1/1 终极版</button>
-  </div>
-  <!-- PREVIEW-ONLY END -->
 
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </body>
 </html>
