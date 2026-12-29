@@ -6,6 +6,40 @@
   var VOICE_SRC = "";
 
   /* ========================================================================
+     一周年礼物盲盒 · GIFTS CONFIG
+     每个礼物：
+       id      唯一标识（用于记住是否已拆开，改动后会重新变成未拆开）
+       title   礼物名称
+       note    老陈写给嫣宝的一句话
+       img     礼物图片路径，例如 "assets/gift-1.jpg"；留空 "" 则显示鎏金占位插画
+       arrival 可选，例如 "快递正在奔向你 · 预计 1 月 3 日到"；留空 "" 则不显示
+     注意：不要填写价格、店铺名、订单号或淘宝/抖音链接。
+     ======================================================================== */
+  var GIFTS = [
+    {
+      id: "gift-1",
+      title: "我的声音 · 随身版",
+      note: "以后隔着距离打电话，我的声音就住在你耳朵里，想我的时候戴上就好。",
+      img: "assets/gift-1.jpg",
+      arrival: "今天会送到你手上 · 一周年当天的惊喜，签收后记得拍给我看"
+    },
+    {
+      id: "gift-2",
+      title: "0.03mm 的甜",
+      note: "世界上最薄的巧克力，配上我最厚的偏爱，一口一口慢慢吃。",
+      img: "assets/gift-2.jpg",
+      arrival: "今天会送到你手上 · 一周年当天的惊喜，签收后记得拍给我看"
+    },
+    {
+      id: "gift-3",
+      title: "不用剥壳的偏爱",
+      note: "知道你爱吃又嫌麻烦，这次连壳都帮你去好了，想吃就拆一包。",
+      img: "assets/gift-3.jpg",
+      arrival: "今天会送到你手上 · 一周年当天的惊喜，签收后记得拍给我看"
+    }
+  ];
+
+  /* ========================================================================
      1. DATA: 6 COUNTDOWN STARS, 4 SEASONS + 17 REAL MEMORIES, 3 COUPLE QUESTIONS
      ======================================================================== */
 
@@ -321,6 +355,7 @@
     claimedVouchers: {},
     yanbaoWish: "",
     boardingTorn: false,
+    giftsOpened: {},
     musicPlaying: false,
     voicePlaying: false
   };
@@ -344,6 +379,11 @@
       }
       state.yanbaoWish = window.localStorage.getItem("yb365_yanbao_wish") || "";
       state.boardingTorn = window.localStorage.getItem("yb365_boarding_torn") === "1";
+      var rawG = window.localStorage.getItem("yb365_gifts_opened");
+      if (rawG) {
+        var gObj = JSON.parse(rawG);
+        if (gObj && typeof gObj === "object") state.giftsOpened = gObj;
+      }
     } catch (e) {}
   }
 
@@ -936,6 +976,7 @@
     updateCollectorUI();
     initHeartbeatSync();
     initBoardingPass();
+    initGiftBoxes();
     initWishCapsule();
   }
 
@@ -1107,6 +1148,7 @@
     if (!keepMovie && state.moviePlaying) {
       stopMovieMode();
     }
+    document.getElementById("lightbox-modal").classList.remove("is-gift");
     state.lightboxIndex = (idx + ALL_MEMORIES.length) % ALL_MEMORIES.length;
     var mem = ALL_MEMORIES[state.lightboxIndex];
     var img = document.getElementById("lightbox-img");
@@ -1129,8 +1171,25 @@
     }
   }
 
+  function openGiftLightbox(gift, src) {
+    stopMovieMode();
+    var modal = document.getElementById("lightbox-modal");
+    modal.classList.add("is-gift");
+    var img = document.getElementById("lightbox-img");
+    img.style.animation = "none";
+    img.src = src;
+    img.alt = gift.title || "一周年礼物";
+    attachRetry(img, src);
+    document.getElementById("lightbox-season").textContent = "ANNIVERSARY GIFT · 一周年礼物";
+    document.getElementById("lightbox-title").textContent = gift.title || "";
+    document.getElementById("lightbox-caption").textContent = gift.note || "";
+    modal.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
   function closeLightbox() {
     stopMovieMode();
+    document.getElementById("lightbox-modal").classList.remove("is-gift");
     document.getElementById("lightbox-modal").classList.add("hidden");
     document.body.classList.remove("modal-open");
   }
@@ -1844,6 +1903,249 @@
 
     if (editBtn) {
       editBtn.addEventListener("click", showEditorView);
+    }
+  }
+
+  /* ========================================================================
+     9G. 一周年礼物盲盒
+     ======================================================================== */
+
+  var giftsInitDone = false;
+
+  function saveGiftsOpened() {
+    try {
+      window.localStorage.setItem("yb365_gifts_opened", JSON.stringify(state.giftsOpened));
+    } catch (e) {}
+  }
+
+  function giftPlaceholderSvg(uid) {
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<defs><linearGradient id="giftGoldGrad' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#fbe6ad"/><stop offset="1" stop-color="#c99a45"/></linearGradient></defs>' +
+      '<circle cx="60" cy="60" r="52" fill="none" stroke="rgba(246,216,139,0.28)" stroke-width="1" stroke-dasharray="2 5"/>' +
+      '<rect x="28" y="52" width="64" height="44" rx="5" fill="rgba(110,29,51,0.85)" stroke="url(#giftGoldGrad' + uid + ')" stroke-width="1.6"/>' +
+      '<rect x="23" y="42" width="74" height="13" rx="4" fill="rgba(125,36,60,0.95)" stroke="url(#giftGoldGrad' + uid + ')" stroke-width="1.6"/>' +
+      '<rect x="55" y="42" width="10" height="54" fill="url(#giftGoldGrad' + uid + ')"/>' +
+      '<path d="M60 41 C50 24, 34 30, 44 40 C50 45, 57 43, 60 41 Z" fill="none" stroke="url(#giftGoldGrad' + uid + ')" stroke-width="2.4"/>' +
+      '<path d="M60 41 C70 24, 86 30, 76 40 C70 45, 63 43, 60 41 Z" fill="none" stroke="url(#giftGoldGrad' + uid + ')" stroke-width="2.4"/>' +
+      '<path d="M96 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#f6d88b"/>' +
+      '<path d="M22 30 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4 z" fill="#f6d88b" opacity="0.8"/>' +
+      "</svg>";
+  }
+
+  function updateGiftsProgress() {
+    var el = document.getElementById("gifts-progress");
+    if (!el) return;
+    var n = 0;
+    for (var i = 0; i < GIFTS.length; i++) {
+      if (state.giftsOpened[GIFTS[i].id]) n++;
+    }
+    el.textContent = GIFTS.length ? "已拆开 " + n + " / " + GIFTS.length + " 份礼物" : "";
+  }
+
+  function initGiftBoxes() {
+    if (giftsInitDone) return;
+    var grid = document.getElementById("gifts-grid");
+    var section = document.getElementById("gifts-section");
+    if (!grid || !section) return;
+    giftsInitDone = true;
+    grid.innerHTML = "";
+
+    var cards = [];
+
+    function loadGiftImage(entry) {
+      if (entry.loaded || !entry.gift.img) return;
+      entry.loaded = true;
+      var img = entry.img;
+      attachRetry(img, entry.gift.img);
+      img.src = entry.gift.img;
+    }
+
+    function showOpened(entry) {
+      entry.card.classList.add("opened");
+      loadGiftImage(entry);
+      updateGiftsProgress();
+    }
+
+    function unbox(entry) {
+      if (entry.busy || entry.card.classList.contains("opened")) return;
+      entry.busy = true;
+      loadGiftImage(entry);
+      var box = entry.box;
+      box.classList.add("untying");
+      playChime(587.33, 0.4, 0.05);
+      setTimeout(function () {
+        box.classList.add("lifting", "burst");
+        var rect = box.getBoundingClientRect();
+        launchFirework(rect.left + rect.width * 0.5, rect.top + rect.height * 0.42, 38);
+        playChime(783.99, 0.6, 0.06);
+      }, 480);
+      setTimeout(function () {
+        state.giftsOpened[entry.gift.id] = true;
+        saveGiftsOpened();
+        showOpened(entry);
+        box.classList.remove("untying", "lifting", "burst");
+        entry.busy = false;
+      }, 1250);
+    }
+
+    for (var i = 0; i < GIFTS.length; i++) {
+      (function (gift, idx) {
+        var card = document.createElement("article");
+        card.className = "gift-card";
+        card.setAttribute("data-gift-id", gift.id);
+
+        var no = document.createElement("span");
+        no.className = "gift-no";
+        no.textContent = "GIFT " + pad2(idx + 1) + " / " + pad2(GIFTS.length);
+        card.appendChild(no);
+
+        var wrap = document.createElement("div");
+        wrap.className = "gift-box-wrap";
+        var box = document.createElement("button");
+        box.type = "button";
+        box.className = "gift-box";
+        box.setAttribute("aria-label", "点开或刮开第 " + (idx + 1) + " 份礼物");
+        var sparks = "";
+        for (var s = 0; s < 14; s++) {
+          var ang = (Math.PI * 2 * s) / 14;
+          var dist = 70 + (s % 3) * 18;
+          sparks += '<span class="gift-spark" style="--dx:' + Math.round(Math.cos(ang) * dist) + 'px;--dy:' + Math.round(Math.sin(ang) * dist) + 'px"></span>';
+        }
+        box.innerHTML =
+          '<span class="gift-glow"></span>' +
+          '<span class="gift-base"></span>' +
+          '<span class="gift-lid"></span>' +
+          '<span class="gift-bow"><span class="gift-bow-loop left"></span><span class="gift-bow-loop right"></span><span class="gift-bow-knot"></span></span>' +
+          '<span class="gift-tag">To 嫣宝</span>' +
+          '<span class="gift-hint">✦ 点开或刮开礼盒</span>' +
+          sparks;
+        wrap.appendChild(box);
+        card.appendChild(wrap);
+
+        var reveal = document.createElement("div");
+        reveal.className = "gift-reveal";
+        var stage = document.createElement("div");
+        stage.className = "gift-photo-stage";
+        var img = null;
+        if (gift.img) {
+          img = document.createElement("img");
+          img.className = "gift-photo";
+          img.alt = gift.title || "一周年礼物";
+          img.decoding = "async";
+          stage.appendChild(img);
+          stage.classList.add("has-photo");
+          var pill = document.createElement("span");
+          pill.className = "gift-zoom-pill";
+          pill.textContent = "点图放大";
+          stage.appendChild(pill);
+        } else {
+          var ph = document.createElement("div");
+          ph.className = "gift-placeholder";
+          ph.innerHTML = giftPlaceholderSvg(idx + 1) + "<span>礼物正在路上 · 敬请期待</span>";
+          stage.appendChild(ph);
+        }
+        reveal.appendChild(stage);
+
+        var title = document.createElement("h3");
+        title.className = "gift-title";
+        title.textContent = gift.title || "";
+        reveal.appendChild(title);
+
+        if (gift.note) {
+          var note = document.createElement("p");
+          note.className = "gift-note";
+          note.textContent = gift.note;
+          reveal.appendChild(note);
+        }
+        if (gift.arrival) {
+          var arr = document.createElement("p");
+          arr.className = "gift-arrival";
+          arr.textContent = gift.arrival;
+          reveal.appendChild(arr);
+        }
+        var replay = document.createElement("button");
+        replay.type = "button";
+        replay.className = "subtle-link-btn gift-replay-btn";
+        replay.textContent = "再拆一次";
+        reveal.appendChild(replay);
+        card.appendChild(reveal);
+        grid.appendChild(card);
+
+        var entry = { gift: gift, card: card, box: box, img: img, loaded: false, busy: false };
+        cards.push(entry);
+
+        box.addEventListener("click", function () { unbox(entry); });
+
+        var sx = 0, sy = 0, tracking = false, travel = 0;
+        box.addEventListener("pointerdown", function (e) {
+          tracking = true;
+          travel = 0;
+          sx = e.clientX;
+          sy = e.clientY;
+        });
+        box.addEventListener("pointermove", function (e) {
+          if (!tracking) return;
+          travel += Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy);
+          sx = e.clientX;
+          sy = e.clientY;
+          if (travel > 36) {
+            tracking = false;
+            unbox(entry);
+          }
+        });
+        box.addEventListener("pointerup", function () { tracking = false; });
+        box.addEventListener("pointercancel", function () { tracking = false; });
+
+        if (gift.img) {
+          stage.addEventListener("click", function () {
+            if (!card.classList.contains("opened")) return;
+            loadGiftImage(entry);
+            openGiftLightbox(gift, gift.img);
+          });
+        }
+
+        replay.addEventListener("click", function () {
+          state.giftsOpened[gift.id] = false;
+          saveGiftsOpened();
+          card.classList.remove("opened");
+          updateGiftsProgress();
+          try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        });
+
+        if (state.giftsOpened[gift.id]) {
+          card.classList.add("opened");
+        }
+      })(GIFTS[i], i);
+    }
+
+    updateGiftsProgress();
+
+    function loadOpenedImages() {
+      for (var k = 0; k < cards.length; k++) {
+        if (cards[k].card.classList.contains("opened")) loadGiftImage(cards[k]);
+      }
+    }
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        for (var e = 0; e < entries.length; e++) {
+          if (entries[e].isIntersecting) {
+            loadOpenedImages();
+            obs.disconnect();
+            break;
+          }
+        }
+      }, { rootMargin: "160px 0px", threshold: 0.01 });
+      obs.observe(section);
+    } else {
+      var onScroll = function () {
+        var r = section.getBoundingClientRect();
+        if (r.top < window.innerHeight + 160 && r.bottom > -160 && section.offsetParent !== null) {
+          loadOpenedImages();
+          window.removeEventListener("scroll", onScroll);
+        }
+      };
+      window.addEventListener("scroll", onScroll);
     }
   }
 
