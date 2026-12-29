@@ -9,7 +9,7 @@
   <title>老陈 &amp; 嫣宝 · 365 天时光宇宙</title>
   <meta name="description" content="2026 → 2027，老陈送给嫣宝的一周年时光宇宙。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23160c1f' stroke='%23f6d88b' stroke-width='2.5'/%3E%3Cpath d='M32 12l4.8 14.2L51 31l-14.2 4.8L32 50l-4.8-14.2L13 31l14.2-4.8z' fill='%23f6d88b'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
@@ -67,7 +67,7 @@
 
       <div class="cd-footer-note">
         <p>1 月 1 日 00:00（北京时间 / 马来西亚时间）</p>
-        <p>四季时光长廊、17 个珍藏瞬间与一周年终极秘密将准时为你开启</p>
+        <p>四季时光长廊、19 个珍藏瞬间与一周年终极秘密将准时为你开启</p>
       </div>
     </section>
   </main>
@@ -164,7 +164,7 @@
 
         <button type="button" class="collector-badge" id="collector-badge" aria-label="回忆集齐进度">
           <span class="collector-dot"></span>
-          <span id="collector-text">已点亮 0 / 17 个回忆瞬间</span>
+          <span id="collector-text">已点亮 0 / 19 个回忆瞬间</span>
         </button>
 
         <div class="scroll-cue" aria-hidden="true"><span></span></div>
@@ -226,7 +226,7 @@
             <h3 class="letter-heading">致 嫣宝 &middot; 一周年快乐</h3>
             <div class="letter-body" id="letter-body">
               <p>亲爱的嫣宝：</p>
-              <p>跨过 2026 年的最后一个零点，我们已经并肩走过整整 365 天了。回头翻这一年的 17 个瞬间，原来不知不觉间，我的生活里到处都是你的影子。</p>
+              <p>跨过 2026 年的最后一个零点，我们已经并肩走过整整 365 天了。回头翻这一年的 19 个瞬间，原来不知不觉间，我的生活里到处都是你的影子。</p>
               <p>记得晴天游乐园里的彩色泡泡，记得云端天台的玫瑰花雨，记得戴在彼此指尖的同款对戒，还有成双成对的奔驰小熊与特斯拉小熊。哪怕隔着屏幕和距离，八月和立秋的第一杯奶茶、一句简单直接的 520 爱你哦、还有双城同步的电影票，都让每一天变得格外踏实。</p>
               <p>谢谢你这一年里所有的温柔、可爱和偏爱，也谢谢你愿意把喜怒哀乐都交给我。以后不管换季降温，还是奔赴下一场冬日雪原，我都会一直站在你伸手就能牵到的地方。</p>
               <p>一周年快乐，我的嫣宝。2026 只是序章，2027 和往后很多很多年，我们一起看雪，一起跨年，也一起慢慢变老。</p>
@@ -251,7 +251,7 @@
                 <div class="stat-lbl">牵挂小时</div>
               </div>
               <div class="stat-card">
-                <div class="stat-val">17+</div>
+                <div class="stat-val">19+</div>
                 <div class="stat-lbl">珍藏瞬间</div>
               </div>
               <div class="stat-card">
@@ -273,7 +273,7 @@
                 </li>
                 <li>
                   <span class="promise-idx">03</span>
-                  <span>把今年的 17 个瞬间，续写成明年的 100 个、和一辈子的回忆。</span>
+                  <span>把今年的 19 个瞬间，续写成明年的 100 个、和一辈子的回忆。</span>
                 </li>
               </ul>
             </div>
@@ -401,17 +401,6 @@
               </div>
             </div>
 
-            <!-- 嫣宝送我的礼物 (already-unwrapped keepsakes; images load only when reached) -->
-            <section class="her-gifts-section" id="her-gifts-section" aria-labelledby="her-gifts-title">
-              <div class="chapter-header compact">
-                <span class="chapter-num">GIFTS FROM YANBAO</span>
-                <h2 class="chapter-title her-gifts-title" id="her-gifts-title"><span>嫣宝送我的礼物</span> · <span>我都好好收着</span></h2>
-                <p class="chapter-desc her-gifts-desc">你寄来的每一份心意，<span>我都认真用着</span></p>
-              </div>
-              <div class="her-gifts-grid" id="her-gifts-grid"></div>
-              <p class="her-gifts-closing">礼物会用旧，被你放在心上的感觉不会。</p>
-            </section>
-
             <!-- 一周年礼物盲盒 (data-driven from GIFTS in app.js; images load only when reached) -->
             <section class="gifts-section" id="gifts-section" aria-labelledby="gifts-title">
               <div class="chapter-header compact">
@@ -498,20 +487,20 @@
       <div class="lightbox-nav">
         <button type="button" class="lb-nav-btn" id="lb-prev">&lsaquo; 上一张</button>
         <button type="button" class="lb-nav-btn lb-movie-btn" id="lb-movie-toggle">&#9654; 时光电影</button>
-        <span class="lb-counter" id="lb-counter">1 / 17</span>
+        <span class="lb-counter" id="lb-counter">1 / 19</span>
         <button type="button" class="lb-nav-btn" id="lb-next">下一张 &rsaquo;</button>
       </div>
     </div>
   </div>
 
-  <!-- 17/17 Memory Collector Hidden Keepsake Modal -->
+  <!-- 19/19 Memory Collector Hidden Keepsake Modal -->
   <div class="modal-backdrop hidden" id="collector-modal" role="dialog" aria-modal="true" aria-labelledby="collector-modal-title">
     <div class="modal-card collector-modal-card">
       <button type="button" class="modal-close" id="collector-modal-close" aria-label="关闭">&times;</button>
-      <p class="modal-date">SECRET KEEPSAKE &middot; 17 / 17</p>
+      <p class="modal-date">SECRET KEEPSAKE &middot; 19 / 19</p>
       <div class="modal-star-icon">&#10022;</div>
       <h3 class="modal-title" id="collector-modal-title">隐藏彩蛋已点亮</h3>
-      <p class="modal-body">365 天的 17 个瞬间都重温完啦，2027 年的第 18 个瞬间，我们一起拍。</p>
+      <p class="modal-body">365 天的 19 个瞬间都重温完啦，2027 年的第 20 个瞬间，我们一起拍。</p>
       <p class="modal-sign">&mdash;&mdash; 老陈</p>
     </div>
   </div>
@@ -568,6 +557,6 @@
   </div>
   <!-- PREVIEW-ONLY END -->
 
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>

@@ -39,24 +39,8 @@
     }
   ];
 
-  /* 嫣宝送我的礼物 · keepsake cards, already unwrapped */
-  var HER_GIFTS = [
-    {
-      id: "her-gift-1",
-      title: "被你监督的健身计划",
-      note: "怕我练得辛苦又吃不好，你连蛋白粉都替我挑好了。这罐我会一勺一勺喝完，把身体练好，陪你更久。",
-      img: "assets/her-gift-1.jpg"
-    },
-    {
-      id: "her-gift-2",
-      title: "一天至少想你两次",
-      note: "早上刷牙想你一次，晚上刷牙再想你一次。这大概是你最聪明的一招。",
-      img: "assets/her-gift-2.jpg"
-    }
-  ];
-
   /* ========================================================================
-     1. DATA: 6 COUNTDOWN STARS, 4 SEASONS + 17 REAL MEMORIES, 3 COUPLE QUESTIONS
+     1. DATA: 6 COUNTDOWN STARS, 4 SEASONS + 19 REAL MEMORIES, 3 COUPLE QUESTIONS
      ======================================================================== */
 
   var COUNTDOWN_STARS = [
@@ -118,7 +102,7 @@
       x: 74,
       y: 89,
       heading: "距一周年 · 今夜零点见",
-      body: "2026 年的最后一天啦，我的嫣宝。今晚零点钟声响起的时候，我们的 365 天时光宇宙就会完全点亮——四季长廊、17 个珍藏瞬间，还有我藏在最后的秘密信和约定，都在零点等你。"
+      body: "2026 年的最后一天啦，我的嫣宝。今晚零点钟声响起的时候，我们的 365 天时光宇宙就会完全点亮——四季长廊、19 个珍藏瞬间，还有我藏在最后的秘密信和约定，都在零点等你。"
     }
   ];
 
@@ -271,6 +255,20 @@
           caption: "接下来是雪花、圣诞、新年，和更好的我们。",
           alt: "跨年同步看疯狂动物城 2 的双城电影票拼图",
           frame: "normal"
+        },
+        {
+          file: "photo-18.jpg",
+          title: "她寄来的蛋白粉",
+          caption: "怕我练得辛苦又吃不好，连蛋白粉都替我挑好了。这罐我会一勺一勺喝完，把身体练好，陪你更久。",
+          alt: "嫣宝寄来的 YAMAMOTO 蛋白粉",
+          frame: "portrait"
+        },
+        {
+          file: "photo-19.jpg",
+          title: "早晚两次的想念",
+          caption: "早上刷牙想你一次，晚上刷牙再想你一次。这大概是你最聪明的一招。",
+          alt: "嫣宝送的松下电动牙刷与打开的收纳盒",
+          frame: "portrait"
         }
       ]
     }
@@ -303,7 +301,7 @@
     }
   ];
 
-  // Flatten all 17 memories for lightbox navigation
+  // Flatten all 19 memories for lightbox navigation
   var ALL_MEMORIES = [];
   for (var si = 0; si < SEASONS.length; si++) {
     for (var mi = 0; mi < SEASONS[si].memories.length; mi++) {
@@ -401,6 +399,9 @@
         if (gObj && typeof gObj === "object") state.giftsOpened = gObj;
       }
     } catch (e) {}
+    if (state.collectorUnlocked && getSeenCount() < ALL_MEMORIES.length) {
+      state.collectorUnlocked = false;
+    }
   }
 
   function saveSeenMemories() {
@@ -970,7 +971,7 @@
           var body = document.createElement("div");
           body.className = "memory-body";
           body.innerHTML =
-            '<span class="memory-index">MEMORY ' + pad2(memIndex + 1) + " / 17</span>" +
+            '<span class="memory-index">MEMORY ' + pad2(memIndex + 1) + " / " + ALL_MEMORIES.length + "</span>" +
             '<h3 class="memory-title">' + mem.title + "</h3>" +
             '<p class="memory-caption">' + mem.caption + "</p>";
 
@@ -992,7 +993,6 @@
     updateCollectorUI();
     initHeartbeatSync();
     initBoardingPass();
-    initHerGifts();
     initGiftBoxes();
     initWishCapsule();
   }
@@ -1064,7 +1064,7 @@
     var badgeEl = document.getElementById("collector-badge");
     if (!textEl || !badgeEl) return;
     if (count >= ALL_MEMORIES.length) {
-      textEl.textContent = "✨ 已集齐 17 / 17 · 点击重温隐藏彩蛋";
+      textEl.textContent = "✨ 已集齐 " + ALL_MEMORIES.length + " / " + ALL_MEMORIES.length + " · 点击重温隐藏彩蛋";
       badgeEl.classList.add("complete");
     } else {
       textEl.textContent = "已点亮 " + count + " / " + ALL_MEMORIES.length + " 个回忆瞬间";
@@ -2166,132 +2166,6 @@
     }
   }
 
-  var herGiftsInitDone = false;
-  function initHerGifts() {
-    if (herGiftsInitDone) return;
-    var grid = document.getElementById("her-gifts-grid");
-    if (!grid) return;
-    herGiftsInitDone = true;
-    grid.innerHTML = "";
-
-    var entries = [];
-
-    function load(entry) {
-      if (entry.loaded || !entry.gift.img) return;
-      entry.loaded = true;
-      attachRetry(entry.img, entry.gift.img);
-      entry.img.src = entry.gift.img;
-    }
-
-    for (var i = 0; i < HER_GIFTS.length; i++) {
-      (function (gift, idx) {
-        var card = document.createElement("article");
-        card.className = "her-gift-card";
-        card.setAttribute("data-her-gift-id", gift.id);
-
-        var sides = ["left", "right"];
-        for (var t = 0; t < sides.length; t++) {
-          var tape = document.createElement("span");
-          tape.className = "her-gift-tape her-gift-tape-" + sides[t];
-          tape.setAttribute("aria-hidden", "true");
-          card.appendChild(tape);
-        }
-
-        var photo = document.createElement("button");
-        photo.type = "button";
-        photo.className = "her-gift-photo";
-        photo.setAttribute("aria-label", "放大查看：" + gift.title);
-        var img = document.createElement("img");
-        img.alt = gift.title;
-        img.decoding = "async";
-        photo.appendChild(img);
-        var zoom = document.createElement("span");
-        zoom.className = "her-gift-zoom";
-        zoom.textContent = "点图放大";
-        photo.appendChild(zoom);
-        card.appendChild(photo);
-
-        var caption = document.createElement("div");
-        caption.className = "her-gift-caption";
-
-        var meta = document.createElement("div");
-        meta.className = "her-gift-meta";
-        var no = document.createElement("span");
-        no.className = "her-gift-no";
-        no.textContent = "FROM YANBAO · " + pad2(idx + 1);
-        var stamp = document.createElement("span");
-        stamp.className = "her-gift-stamp";
-        stamp.textContent = "已签收 · 被你偏爱着";
-        meta.appendChild(no);
-        meta.appendChild(stamp);
-        caption.appendChild(meta);
-
-        var title = document.createElement("h3");
-        title.className = "her-gift-card-title";
-        title.textContent = gift.title;
-        caption.appendChild(title);
-
-        var note = document.createElement("p");
-        note.className = "her-gift-note";
-        var phrases = gift.note.match(/[^，。！？]+[，。！？]?/g) || [gift.note];
-        for (var p = 0; p < phrases.length; p++) {
-          var phrase = document.createElement("span");
-          phrase.className = "her-gift-phrase";
-          phrase.textContent = phrases[p];
-          note.appendChild(phrase);
-        }
-        caption.appendChild(note);
-        card.appendChild(caption);
-        grid.appendChild(card);
-
-        var entry = { gift: gift, card: card, img: img, loaded: false };
-        entries.push(entry);
-
-        photo.addEventListener("click", function () {
-          load(entry);
-          openGiftLightbox(gift, gift.img);
-          document.getElementById("lightbox-season").textContent = "GIFTS FROM YANBAO · 嫣宝送我的礼物";
-        });
-      })(HER_GIFTS[i], i);
-    }
-
-    if ("IntersectionObserver" in window) {
-      var obs = new IntersectionObserver(function (observed) {
-        for (var o = 0; o < observed.length; o++) {
-          if (!observed[o].isIntersecting) continue;
-          for (var e = 0; e < entries.length; e++) {
-            if (entries[e].card === observed[o].target) {
-              load(entries[e]);
-              obs.unobserve(entries[e].card);
-            }
-          }
-        }
-      }, { rootMargin: "160px 0px", threshold: 0.01 });
-      for (var k = 0; k < entries.length; k++) obs.observe(entries[k].card);
-    } else {
-      var check = function () {
-        var remaining = false;
-        for (var e = 0; e < entries.length; e++) {
-          var entry = entries[e];
-          if (entry.loaded) continue;
-          var r = entry.card.getBoundingClientRect();
-          if (entry.card.offsetParent !== null && r.top < window.innerHeight + 160 && r.bottom > -160) {
-            load(entry);
-          } else {
-            remaining = true;
-          }
-        }
-        if (!remaining) {
-          window.removeEventListener("scroll", check);
-          window.removeEventListener("resize", check);
-        }
-      };
-      window.addEventListener("scroll", check);
-      window.addEventListener("resize", check);
-      check();
-    }
-  }
-
   /* ========================================================================
      10. KEEPSAKE POSTER GENERATOR (1080x1920 WITH REAL POLAROID PHOTO COLLAGE)
      ======================================================================== */
@@ -2480,7 +2354,7 @@
     var stats = [
       { v: "365 天", l: "并肩相伴" },
       { v: "8,760 小时", l: "日夜牵挂" },
-      { v: "17+ 瞬间", l: "四季珍藏" }
+      { v: ALL_MEMORIES.length + "+ 瞬间", l: "四季珍藏" }
     ];
     for (var st = 0; st < stats.length; st++) {
       var bx = 258 + st * 282;
@@ -2500,7 +2374,7 @@
     var promises = [
       "01 · 一起去真正的冬日雪原，穿新雪鞋看一场大雪",
       "02 · 换季的第一杯奶茶与每个晚安，永远不缺席",
-      "03 · 把今年的 17 个瞬间，续写成一辈子的回忆"
+      "03 · 把今年的 " + ALL_MEMORIES.length + " 个瞬间，续写成一辈子的回忆"
     ];
     g.textAlign = "left";
     for (var pr = 0; pr < promises.length; pr++) {
@@ -2754,7 +2628,7 @@
       if (getSeenCount() >= ALL_MEMORIES.length) {
         openCollectorModal();
       } else {
-        showToast("点开全部 17 张回忆照片，即可点亮隐藏彩蛋 ✨");
+        showToast("点开全部 " + ALL_MEMORIES.length + " 张回忆照片，即可点亮隐藏彩蛋 ✨");
       }
     });
     document.getElementById("collector-modal-close").addEventListener("click", closeCollectorModal);
