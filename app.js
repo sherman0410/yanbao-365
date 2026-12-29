@@ -36,6 +36,13 @@
       note: "知道你爱吃又嫌麻烦，这次连壳都帮你去好了，想吃就拆一包。",
       img: "assets/gift-3.jpg",
       arrival: "今天会送到你手上 · 一周年当天的惊喜，签收后记得拍给我看"
+    },
+    {
+      id: "gift-4",
+      title: "四种颜色的甜",
+      note: "一盒里有四种颜色的草莓，就像我们这一年的春夏秋冬，每一种都甜。",
+      img: "assets/gift-4.jpg",
+      arrival: "今天会送到你手上 · 一周年当天的惊喜，签收后记得拍给我看"
     }
   ];
 
@@ -1967,6 +1974,13 @@
     if (!grid || !section) return;
     giftsInitDone = true;
     grid.innerHTML = "";
+    var desc = document.getElementById("gifts-desc");
+    if (desc) {
+      desc.textContent = "";
+      desc.appendChild(document.createTextNode("今天会有 " + GIFTS.length + " 份快递陆续敲你家门，"));
+      desc.appendChild(document.createElement("br"));
+      desc.appendChild(document.createTextNode("先在这里偷偷拆开看看"));
+    }
 
     var cards = [];
 
