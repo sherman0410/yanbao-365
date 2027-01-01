@@ -2,8 +2,7 @@
   "use strict";
 
   var ANNIVERSARY_TS = Date.parse("2027-01-01T00:00:00+08:00");
-  // Drop Sherman's real audio clip at assets/voice.mp3 and set VOICE_SRC = "assets/voice.mp3" when ready.
-  var VOICE_SRC = "";
+  var VOICE_SRC = "assets/voice.mp3";
 
   /* ========================================================================
      一周年礼物盲盒 · GIFTS CONFIG
@@ -1284,19 +1283,38 @@
     }
   }
 
-  // Voice Note Player (supports real VOICE_SRC audio file OR built-in gentle WebAudio preview)
+  // Voice Note Player
   var voiceAudioEl = null;
   var voiceTimer = null;
+  var voiceFrame = null;
   var voiceElapsed = 0;
+  var voicePlayAttempt = 0;
+  var voiceFailed = false;
+  var resumeMusicAfterVoice = false;
+  var VOICE_DURATION = 40.505;
   var VOICE_FALLBACK_DURATION = 21;
   var VOICE_SUBTITLES = [
-    { t: 0,  text: "嫣宝，一周年快乐。" },
-    { t: 3,  text: "不知不觉，我们已经一起走过整整 365 天了。" },
-    { t: 6,  text: "谢谢你这一年里所有的温柔、可爱和偏爱。" },
-    { t: 9,  text: "换季的第一杯奶茶和每个晚安，我都会一直记得。" },
-    { t: 12, text: "新雪鞋已经备好，2027 我们一起去看一场真正的大雪。" },
-    { t: 15, text: "无论隔多远，零点钟声响起时，我都站在你身边。" },
-    { t: 18, text: "岁岁年年，老陈永远偏爱嫣宝。" }
+    { t: 0.28, text: "我最亲爱的女王殿下，" },
+    { t: 2.32, text: "一周年快乐呀！" },
+    { t: 4.20, text: "不知不觉呀，我们已经一起走过了" },
+    { t: 6.48, text: "整整 365 天。" },
+    { t: 8.56, text: "谢谢我家宝宝，" },
+    { t: 9.68, text: "这一年里所有的温柔、" },
+    { t: 11.48, text: "可爱和偏爱。" },
+    { t: 13.50, text: "换季的第一杯奶茶，" },
+    { t: 15.10, text: "和每个晚安，" },
+    { t: 16.48, text: "我都会一直记得。" },
+    { t: 18.10, text: "宝宝给我买的新的雪鞋，" },
+    { t: 19.73, text: "我也已经备好了。" },
+    { t: 21.55, text: "希望哪一天我们可以一起去看" },
+    { t: 24.43, text: "大雪呀。" },
+    { t: 25.83, text: "然后宝宝要是想学的话，" },
+    { t: 28.51, text: "我也可以教宝宝滑雪。" },
+    { t: 30.75, text: "无论隔多远，" },
+    { t: 31.91, text: "零点钟声响起时，" },
+    { t: 33.84, text: "我都会站在宝宝身边。" },
+    { t: 36.16, text: "岁岁年年，" },
+    { t: 37.77, text: "我永远最爱我家的佳一宝宝。" }
   ];
   var activeLyricIdx = -1;
   var voiceWaveBars = [];
@@ -1350,6 +1368,56 @@
     return pad2(Math.floor(s / 60)) + ":" + pad2(s % 60);
   }
 
+  function updateVoiceProgress(finished) {
+    if (!voiceAudioEl) return;
+    var dur = voiceAudioEl.duration;
+    if (!isFinite(dur) || dur <= 0) dur = VOICE_DURATION;
+    var cur = finished ? dur : (voiceAudioEl.currentTime || 0);
+    document.getElementById("voice-bar-fill").style.width = Math.min(100, Math.max(0, (cur / dur) * 100)) + "%";
+    document.getElementById("voice-time").textContent = formatSec(cur) + " / " + formatSec(dur);
+    syncVoiceLyrics(cur);
+  }
+
+  function voicePlaybackFailed() {
+    voiceFailed = true;
+    stopVoiceUI();
+    document.getElementById("voice-note").textContent = "语音暂时没能播放，轻触再听一次吧";
+  }
+
+  function createVoiceAudio() {
+    voiceAudioEl = new Audio(VOICE_SRC);
+    voiceAudioEl.preload = "none";
+    voiceAudioEl.setAttribute("playsinline", "");
+    voiceAudioEl.setAttribute("webkit-playsinline", "");
+    voiceAudioEl.setAttribute("x5-playsinline", "");
+    voiceAudioEl.addEventListener("loadedmetadata", function () {
+      updateVoiceProgress(voiceAudioEl.ended);
+    });
+    voiceAudioEl.addEventListener("durationchange", function () {
+      updateVoiceProgress(voiceAudioEl.ended);
+    });
+    voiceAudioEl.addEventListener("timeupdate", function () {
+      if (state.voicePlaying || voiceAudioEl.ended) updateVoiceProgress(voiceAudioEl.ended);
+    });
+    voiceAudioEl.addEventListener("ended", function () {
+      updateVoiceProgress(true);
+      stopVoiceUI();
+      document.getElementById("voice-note").textContent = "这句话永远不变 · 轻触再听一次";
+    });
+    voiceAudioEl.addEventListener("error", function () {
+      if (state.voicePlaying) voicePlaybackFailed();
+      else voiceFailed = true;
+    });
+    voiceAudioEl.addEventListener("pause", function () {
+      // Keep the controls in sync if the phone interrupts playback.
+      if (state.voicePlaying && voiceAudioEl.paused && !voiceAudioEl.ended) {
+        updateVoiceProgress(false);
+        stopVoiceUI();
+        document.getElementById("voice-note").textContent = "语音已暂停 · 轻触继续收听";
+      }
+    });
+  }
+
   function toggleVoicePlayer() {
     var card = document.querySelector(".voice-card");
     var icon = document.getElementById("voice-play-icon");
@@ -1358,40 +1426,88 @@
     var noteEl = document.getElementById("voice-note");
 
     if (VOICE_SRC) {
-      if (!voiceAudioEl) {
-        voiceAudioEl = new Audio(VOICE_SRC);
-        voiceAudioEl.addEventListener("ended", function () {
-          stopVoiceUI();
-        });
-      }
+      if (!voiceAudioEl) createVoiceAudio();
       if (!state.voicePlaying) {
+        if (voiceAudioEl.ended) {
+          voiceAudioEl.currentTime = 0;
+          updateVoiceProgress(false);
+        }
+        voicePlayAttempt++;
+        var attempt = voicePlayAttempt;
+        if (voiceTimer) clearInterval(voiceTimer);
+        var position = voiceAudioEl.currentTime || 0;
+        try {
+          if (voiceFailed) {
+            voiceFailed = false;
+            voiceAudioEl.load();
+            if (position > 0 && isFinite(position)) {
+              var restorePosition = function () {
+                try { voiceAudioEl.currentTime = position; } catch (err) {}
+              };
+              voiceAudioEl.addEventListener("loadedmetadata", restorePosition, { once: true });
+            }
+          }
+        } catch (err) {
+          voicePlaybackFailed();
+          return;
+        }
+
         state.voicePlaying = true;
         card.classList.add("playing");
         icon.innerHTML = "&#10074;&#10074;";
-        noteEl.textContent = "正在播放老陈的一周年原声语音…";
-        voiceAudioEl.play();
+        document.getElementById("voice-play-btn").setAttribute("aria-label", "暂停语音");
+        noteEl.textContent = "老陈正在对你说…";
+        if (state.musicPlaying) {
+          stopMusic();
+          resumeMusicAfterVoice = true;
+        }
+
+        // Start synchronously inside the tap handler for iOS and WeChat.
+        try {
+          var playPromise = voiceAudioEl.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(function (err) {
+              if (attempt !== voicePlayAttempt || !state.voicePlaying) return;
+              voicePlaybackFailed();
+            });
+          }
+        } catch (err) {
+          voicePlaybackFailed();
+          return;
+        }
+
+        updateVoiceProgress(false);
         voiceTimer = setInterval(function () {
-          var dur = voiceAudioEl.duration || 30;
-          var cur = voiceAudioEl.currentTime || 0;
-          fill.style.width = Math.min(100, (cur / dur) * 100) + "%";
-          timeEl.textContent = formatSec(cur) + " / " + formatSec(dur);
-          syncVoiceLyrics(cur);
+          if (!state.voicePlaying) return;
+          updateVoiceProgress(false);
           animateVoiceBars();
-        }, 200);
+        }, 100);
+        if (window.requestAnimationFrame) {
+          var tick = function () {
+            voiceFrame = null;
+            if (!state.voicePlaying) return;
+            syncVoiceLyrics(voiceAudioEl.currentTime || 0);
+            voiceFrame = window.requestAnimationFrame(tick);
+          };
+          voiceFrame = window.requestAnimationFrame(tick);
+        }
       } else {
+        updateVoiceProgress(false);
+        state.voicePlaying = false;
         voiceAudioEl.pause();
         stopVoiceUI();
+        noteEl.textContent = "语音已暂停 · 轻触继续收听";
       }
       return;
     }
 
-    // Fallback gentle ambient melody until Sherman drops assets/voice.mp3 in
+    // Gentle ambient melody when no recorded voice is set
     if (!state.voicePlaying) {
       ensureAudioCtx();
       state.voicePlaying = true;
       card.classList.add("playing");
       icon.innerHTML = "&#10074;&#10074;";
-      noteEl.textContent = "老陈的专属语音位已就绪 · 正在播放温暖八音盒旋律，录音放入后即可播放原声";
+      noteEl.textContent = "老陈送给你的八音盒旋律…";
       var notes = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25];
       var step = 0;
       voiceTimer = setInterval(function () {
@@ -1424,6 +1540,17 @@
 
   function stopVoiceUI() {
     state.voicePlaying = false;
+    voicePlayAttempt++;
+    if (voiceFrame !== null && window.cancelAnimationFrame) {
+      window.cancelAnimationFrame(voiceFrame);
+      voiceFrame = null;
+    }
+    var voiceButton = document.getElementById("voice-play-btn");
+    if (voiceButton) voiceButton.setAttribute("aria-label", "播放语音");
+    if (resumeMusicAfterVoice) {
+      resumeMusicAfterVoice = false;
+      startMusic();
+    }
     if (voiceTimer) {
       clearInterval(voiceTimer);
       voiceTimer = null;
@@ -2602,6 +2729,7 @@
     });
 
     document.getElementById("audio-toggle").addEventListener("click", function () {
+      resumeMusicAfterVoice = false;
       if (state.musicPlaying) stopMusic();
       else startMusic();
     });
