@@ -1269,6 +1269,11 @@
     document.getElementById("quiz-box").classList.add("hidden");
     var unlocked = document.getElementById("finale-unlocked");
     unlocked.classList.remove("hidden");
+    if (VOICE_SRC && !voiceAudioEl) {
+      createVoiceAudio();
+      voiceAudioEl.preload = "auto";
+      try { voiceAudioEl.load(); } catch (err) { voiceFailed = true; }
+    }
     state.activeTheme = "finale";
     launchFireworkSalvo(6);
 
